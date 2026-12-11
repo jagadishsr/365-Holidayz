@@ -8,6 +8,8 @@ import {
 } from './src/utils/happyClientsParser';
 import {
   MASTER_SPREADSHEET_ID,
+  VIDEO_TESTIMONIALS_CSV_URL,
+  VIDEO_TESTIMONIALS_GID,
   WORKBOOK_HTMLVIEW_URL,
   findVideosTabGidFromHtml,
   parseVideoTestimonialsCsv,
@@ -54,9 +56,34 @@ function happyClientsApiPlugin(): Plugin {
 
       server.middlewares.use('/api/video-testimonials-sheet', async (_req, res) => {
         try {
+          const directRes = await fetch(`${VIDEO_TESTIMONIALS_CSV_URL}&_cb=${Date.now()}`, {
+            headers: {
+              'User-Agent': '365Holidayz-VideoTestimonials-Sync/2.0',
+              'Cache-Control': 'no-cache',
+            },
+          });
+          if (directRes.ok) {
+            const directCsv = await directRes.text();
+            const directItems = parseVideoTestimonialsCsv(directCsv);
+            if (directItems.length > 0) {
+              res.setHeader('Content-Type', 'application/json; charset=utf-8');
+              res.setHeader('Cache-Control', 'no-store, max-age=0');
+              res.statusCode = 200;
+              res.end(
+                JSON.stringify({
+                  items: directItems,
+                  sheetFound: true,
+                  gid: VIDEO_TESTIMONIALS_GID,
+                  syncedAt: new Date().toISOString(),
+                })
+              );
+              return;
+            }
+          }
+
           const htmlRes = await fetch(`${WORKBOOK_HTMLVIEW_URL}?_cb=${Date.now()}`, {
             headers: {
-              'User-Agent': '365Holidayz-VideoTestimonials-Sync/1.0',
+              'User-Agent': '365Holidayz-VideoTestimonials-Sync/2.0',
               'Cache-Control': 'no-cache',
             },
           });
@@ -86,7 +113,7 @@ function happyClientsApiPlugin(): Plugin {
           )}&_cb=${Date.now()}`;
           const csvRes = await fetch(csvUrl, {
             headers: {
-              'User-Agent': '365Holidayz-VideoTestimonials-Sync/1.0',
+              'User-Agent': '365Holidayz-VideoTestimonials-Sync/2.0',
               'Cache-Control': 'no-cache',
             },
           });
@@ -103,6 +130,7 @@ function happyClientsApiPlugin(): Plugin {
             JSON.stringify({
               items,
               sheetFound: true,
+              gid: videosTab.gid,
               tabName: videosTab.name,
               syncedAt: new Date().toISOString(),
             })

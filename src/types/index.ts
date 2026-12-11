@@ -163,6 +163,7 @@ export interface VideoTestimonialItem {
   youtubeUrl: string;
   videoId: string;
   title: string;
+  testimonialBy?: string;
   description?: string;
 }
 

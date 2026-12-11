@@ -1,5 +1,7 @@
 import {
   MASTER_SPREADSHEET_ID,
+  VIDEO_TESTIMONIALS_CSV_URL,
+  VIDEO_TESTIMONIALS_GID,
   WORKBOOK_HTMLVIEW_URL,
   findVideosTabGidFromHtml,
   parseVideoTestimonialsCsv
@@ -13,9 +15,33 @@ interface ApiResponse {
 
 export default async function handler(_req: unknown, res: ApiResponse): Promise<void> {
   try {
+    // 1. Fetch directly from the dedicated video testimonials tab (gid=221027149)
+    const directRes = await fetch(`${VIDEO_TESTIMONIALS_CSV_URL}&_cb=${Date.now()}`, {
+      headers: {
+        'User-Agent': '365Holidayz-VideoTestimonials-Sync/2.0',
+        'Cache-Control': 'no-cache'
+      }
+    });
+
+    if (directRes.ok) {
+      const csvText = await directRes.text();
+      const items = parseVideoTestimonialsCsv(csvText);
+      if (items.length > 0) {
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
+        res.status(200).json({
+          items,
+          sheetFound: true,
+          gid: VIDEO_TESTIMONIALS_GID,
+          syncedAt: new Date().toISOString()
+        });
+        return;
+      }
+    }
+
+    // 2. Fallback: scan workbook htmlview in case the videos tab gid changes later
     const htmlRes = await fetch(`${WORKBOOK_HTMLVIEW_URL}?_cb=${Date.now()}`, {
       headers: {
-        'User-Agent': '365Holidayz-VideoTestimonials-Sync/1.0',
+        'User-Agent': '365Holidayz-VideoTestimonials-Sync/2.0',
         'Cache-Control': 'no-cache'
       }
     });
@@ -32,7 +58,7 @@ export default async function handler(_req: unknown, res: ApiResponse): Promise<
       res.status(200).json({
         items: [],
         sheetFound: false,
-        tabName: null,
+        gid: null,
         syncedAt: new Date().toISOString()
       });
       return;
@@ -44,7 +70,7 @@ export default async function handler(_req: unknown, res: ApiResponse): Promise<
 
     const csvRes = await fetch(csvUrl, {
       headers: {
-        'User-Agent': '365Holidayz-VideoTestimonials-Sync/1.0',
+        'User-Agent': '365Holidayz-VideoTestimonials-Sync/2.0',
         'Cache-Control': 'no-cache'
       }
     });
@@ -60,6 +86,7 @@ export default async function handler(_req: unknown, res: ApiResponse): Promise<
     res.status(200).json({
       items,
       sheetFound: true,
+      gid: videosTab.gid,
       tabName: videosTab.name,
       syncedAt: new Date().toISOString()
     });
