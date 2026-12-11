@@ -1,10 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, ChevronUp, Compass, Sparkles, ShieldCheck, Headphones } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ChevronUp, Compass, Sparkles, ShieldCheck, Headphones } from 'lucide-react';
 import { HeroSlider } from '../components/home/HeroSlider';
 import { DestinationCard } from '../components/cards/DestinationCard';
 import { CTASection } from '../components/common/CTASection';
-import { GENERATED_ASSETS, HAPPY_CLIENT_STORIES } from '../data/stockImages';
+import {
+  CLIENT_ASSETS,
+  GENERATED_ASSETS,
+  HAPPY_CLIENT_STORIES,
+  HOLIDAY_TYPE_STOCK_IMAGES
+} from '../data/stockImages';
+import { ELITE_COLLECTION, SIGNATURE_COLLECTIONS } from '../data/holidayTypes';
 import { Destination, HeroSheetSlideMedia, Package } from '../types';
 import {
   filterActivePackages,
@@ -109,20 +115,20 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-6 space-y-6">
             <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#D94E28] block">
-              365Holidayz
+              365Holidayz &middot; {CLIENT_ASSETS.brandTagline}
             </span>
             <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#111827] leading-[1.04] text-balance">
               YOUR WORLD, EXPERTLY CURATED.
             </h2>
             <p className="text-base sm:text-lg text-[#4B5563] leading-relaxed">
-              For over three decades, we have designed international holidays defined by unhurried pacing, handpicked properties, and direct personal care across Southeast Asia, Indian Ocean sanctuaries, and beyond.
+              Backed by over 30 years of international travel wisdom, we don&rsquo;t just book tickets&mdash;we design memories. Whether it&rsquo;s a private villa stay in the Maldives or a curated business retreat in Bali, every itinerary is crafted for seamless, soul-stirring travel.
             </p>
             <div className="pt-2">
               <Link
                 to="/about"
                 className="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-[#010048] hover:bg-[#D94E28] text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors"
               >
-                <span>Read Our Story</span>
+                <span>Meet Our Founder &amp; Team</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -140,7 +146,142 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* C. Why 365Holidayz? — 4 Bold Pillars in 2x2 Grid with 3D Icons */}
+      {/* C. Our Signature Collections & Elite Collection */}
+      <section className="py-20 sm:py-28 bg-white border-t border-[#E5E2DC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="max-w-2xl space-y-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#D94E28] block">
+                Curated Travel Styles
+              </span>
+              <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#111827] tracking-tight text-balance">
+                OUR SIGNATURE COLLECTIONS
+              </h2>
+              <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                Four distinct ways to experience the world&mdash;each shaped around how you travel, celebrate, and reconnect.
+              </p>
+            </div>
+            <Link
+              to="/destinations"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#010048] hover:text-[#D94E28] transition-colors shrink-0"
+            >
+              <span>Browse All Packages</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* 4 Signature Collections (2x2 Editorial Grid) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {SIGNATURE_COLLECTIONS.map((col, idx) => (
+              <Link
+                key={col.id}
+                to={`/holiday-types/${col.slug}`}
+                className="group bg-[#FAF9F6] border border-[#E5E2DC] hover:border-[#010048]/35 rounded-2xl overflow-hidden flex flex-col transition-colors"
+              >
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#E8E4DC]">
+                  <img
+                    src={HOLIDAY_TYPE_STOCK_IMAGES[col.id]}
+                    alt={col.subtitle}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-6 text-white space-y-1">
+                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/85 font-mono-tabular">
+                      <span>{String(idx + 1).padStart(2, '0')}</span>
+                      <span aria-hidden="true">&middot;</span>
+                      <span>{col.title}</span>
+                    </div>
+                    <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+                      {col.collectionName}
+                    </h3>
+                  </div>
+                </div>
+
+                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-2.5">
+                    {col.vibe && (
+                      <p className="text-xs sm:text-sm font-semibold text-[#010048] italic">
+                        The Vibe &mdash; {col.vibe}
+                      </p>
+                    )}
+                    <p className="text-sm text-[#4B5563] leading-relaxed">
+                      {col.description}
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-[#E5E2DC] flex items-center justify-between text-xs font-bold uppercase tracking-[0.14em] text-[#D94E28] group-hover:text-[#010048] transition-colors">
+                    <span>Explore {col.collectionName}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* Our Elite Collection: The Luminous Solo */}
+          {ELITE_COLLECTION && (
+            <div className="bg-[#010048] text-white rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+              <div className="lg:col-span-5 relative min-h-[280px] lg:min-h-full overflow-hidden bg-[#111827]">
+                <img
+                  src={HOLIDAY_TYPE_STOCK_IMAGES[ELITE_COLLECTION.id]}
+                  alt={ELITE_COLLECTION.subtitle}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#010048]/80 via-transparent to-black/20 lg:bg-gradient-to-r lg:from-transparent lg:to-[#010048]/40" />
+              </div>
+
+              <div className="lg:col-span-7 p-8 sm:p-10 lg:p-12 space-y-6 flex flex-col justify-center">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FDBA74]">
+                  <span>Our Elite Collection</span>
+                  <span aria-hidden="true">&middot;</span>
+                  <span>Women&rsquo;s Solo Travel</span>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                    {ELITE_COLLECTION.collectionName}
+                  </h3>
+                  {ELITE_COLLECTION.vibe && (
+                    <p className="text-sm sm:text-base text-white/85 italic">
+                      The Vibe: {ELITE_COLLECTION.vibe}
+                    </p>
+                  )}
+                </div>
+
+                <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+                  {ELITE_COLLECTION.description} We believe solo travel shouldn&rsquo;t mean being alone&mdash;it means being free. Step into your light. The world is waiting.
+                </p>
+
+                {ELITE_COLLECTION.whyChooseUs && (
+                  <ul className="space-y-3 pt-2 border-t border-white/15">
+                    {ELITE_COLLECTION.whyChooseUs.map((item) => (
+                      <li key={item.title} className="flex items-start gap-3 text-xs sm:text-sm text-white/90">
+                        <Check className="w-4 h-4 text-[#FDBA74] shrink-0 mt-0.5" />
+                        <span>
+                          <strong className="text-white">{item.title}:</strong> {item.detail}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="pt-2">
+                  <Link
+                    to={`/holiday-types/${ELITE_COLLECTION.slug}`}
+                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white text-[#010048] hover:bg-[#D94E28] hover:text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors whitespace-nowrap"
+                  >
+                    <span>Explore The Luminous Solo</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* D. Why 365Holidayz? — 4 Bold Pillars in 2x2 Grid with 3D Icons */}
       <section className="py-20 sm:py-28 bg-[#F3F1EC] border-y border-[#E5E2DC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
           <div className="max-w-3xl space-y-3">

@@ -19,7 +19,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ packages }) => {
   const activePackages = filterActivePackages(packages);
   const selectedPackage = packageId ? activePackages.find((p) => p.id === packageId) : undefined;
 
-  const { phone1, phone2, email, instagram, facebook, whatsappCommunity } =
+  const { phone1, phone2, email, secondaryEmail, instagram, facebook, whatsappCommunity } =
     CLIENT_ASSETS.verifiedContacts;
 
   return (
@@ -65,7 +65,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ packages }) => {
                 </div>
               </div>
 
-              <div className="border-t border-[#E5E2DC] pt-6">
+              <div className="border-t border-[#E5E2DC] pt-6 space-y-2.5">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B7280] block mb-2">
                   Email Support
                 </span>
@@ -75,6 +75,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ packages }) => {
                 >
                   <Mail className="w-4 h-4 text-[#D94E28] shrink-0" />
                   <span>{email}</span>
+                </a>
+                <a
+                  href={`mailto:${secondaryEmail}`}
+                  className="flex items-center gap-3 text-base font-semibold text-[#111827] hover:text-[#D94E28] transition-colors break-all"
+                >
+                  <Mail className="w-4 h-4 text-[#D94E28] shrink-0" />
+                  <span>{secondaryEmail}</span>
                 </a>
               </div>
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import { ALL_HOLIDAY_TYPES } from '../data/holidayTypes';
 import { HOLIDAY_TYPE_STOCK_IMAGES } from '../data/stockImages';
 import { PackageCard } from '../components/cards/PackageCard';
@@ -27,7 +27,10 @@ export const HolidayTypeDetailPage: React.FC<HolidayTypeDetailPageProps> = ({ pa
       (holidayType.title === 'Honeymoon' &&
         (p.holidayType === 'Honeymoon' || p.holidayType === 'Luxury Escapes')) ||
       (holidayType.title === 'Women Solo' &&
-        (p.holidayType === 'Adventure' || p.holidayType === 'Luxury Escapes'))
+        (p.holidayType === 'Adventure' || p.holidayType === 'Luxury Escapes')) ||
+      (holidayType.title === 'MICE & Corporate' &&
+        (p.holidayType === 'MICE & Corporate' ||
+          /mice|corporate|min\s*(20|30)/i.test(p.title)))
   );
 
   const heroImage =
@@ -36,14 +39,14 @@ export const HolidayTypeDetailPage: React.FC<HolidayTypeDetailPageProps> = ({ pa
   return (
     <div className="bg-[#FAF9F6]">
       {/* Wide Hero */}
-      <section className="relative h-[60vh] min-h-[420px] bg-[#111827] text-white overflow-hidden">
+      <section className="relative h-[62vh] min-h-[440px] bg-[#111827] text-white overflow-hidden">
         <img
           src={heroImage}
           alt={holidayType.imageSubject}
           referrerPolicy="no-referrer"
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/45" />
 
         <div className="relative z-10 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-12 sm:pb-16 space-y-4">
           <Link
@@ -54,15 +57,27 @@ export const HolidayTypeDetailPage: React.FC<HolidayTypeDetailPageProps> = ({ pa
             <span>Explore Destinations</span>
           </Link>
 
-          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80 block">
-            {holidayType.badge}
-          </span>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/85">
+            <span>{holidayType.badge}</span>
+            {holidayType.collectionName && (
+              <>
+                <span aria-hidden="true">&middot;</span>
+                <span>{holidayType.title}</span>
+              </>
+            )}
+          </div>
 
-          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-white">
-            {holidayType.title}
+          <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-white text-balance">
+            {holidayType.collectionName || holidayType.title}
           </h1>
 
-          <p className="text-base sm:text-xl text-white/90 max-w-2xl leading-relaxed">
+          {holidayType.vibe && (
+            <p className="text-sm sm:text-lg font-medium text-[#FDBA74] italic">
+              The Vibe &mdash; {holidayType.vibe}
+            </p>
+          )}
+
+          <p className="text-base sm:text-xl text-white/90 max-w-3xl leading-relaxed">
             {holidayType.description}
           </p>
         </div>
@@ -71,14 +86,53 @@ export const HolidayTypeDetailPage: React.FC<HolidayTypeDetailPageProps> = ({ pa
       <section className="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 space-y-8">
-            <div className="space-y-2">
+            <div className="space-y-3">
               <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D94E28] block">
                 Designed For
               </span>
               <p className="text-lg text-[#111827] leading-relaxed">
                 {holidayType.suitableTraveller}
               </p>
+              {holidayType.extendedStory && holidayType.extendedStory.length > 0 && (
+                <div className="space-y-4 pt-2 text-base text-[#4B5563] leading-relaxed">
+                  {holidayType.extendedStory.map((para, idx) => (
+                    <p key={idx}>{para}</p>
+                  ))}
+                </div>
+              )}
             </div>
+
+            {/* Why Choose Us? (Featured on Elite Collection: The Luminous Solo) */}
+            {holidayType.whyChooseUs && holidayType.whyChooseUs.length > 0 && (
+              <div className="space-y-5 pt-6 border-t border-[#E5E2DC]">
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D94E28] block">
+                    Why Choose Us
+                  </span>
+                  <h2 className="font-display text-2xl font-bold text-[#111827]">
+                    The 365Holidayz Solo Promise
+                  </h2>
+                </div>
+                <div className="grid grid-cols-1 gap-4">
+                  {holidayType.whyChooseUs.map((pillar) => (
+                    <div
+                      key={pillar.title}
+                      className="bg-white border border-[#E5E2DC] rounded-xl p-5 flex items-start gap-4"
+                    >
+                      <ShieldCheck className="w-5 h-5 text-[#D94E28] shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <h3 className="font-display text-base font-bold text-[#010048]">
+                          {pillar.title}
+                        </h3>
+                        <p className="text-sm text-[#4B5563] leading-relaxed">
+                          {pillar.detail}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="space-y-4 pt-6 border-t border-[#E5E2DC]">
               <h2 className="font-display text-2xl font-bold text-[#111827]">
@@ -110,7 +164,7 @@ export const HolidayTypeDetailPage: React.FC<HolidayTypeDetailPageProps> = ({ pa
                     to={`/destinations?destination=${encodeURIComponent(dest.split('(')[0].split('–')[0].trim())}`}
                     className="text-xs font-semibold text-[#D94E28] hover:underline"
                   >
-                    Explore →
+                    Explore &rarr;
                   </Link>
                 </li>
               ))}
@@ -119,31 +173,33 @@ export const HolidayTypeDetailPage: React.FC<HolidayTypeDetailPageProps> = ({ pa
               to={`/contact?holidayType=${encodeURIComponent(holidayType.title)}`}
               className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-[#010048] hover:bg-[#D94E28] text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors"
             >
-              <span>Enquire For {holidayType.title}</span>
+              <span>Enquire For {holidayType.collectionName || holidayType.title}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </aside>
         </div>
 
         {/* Active Matching Packages */}
-        <div className="pt-12 border-t border-[#E5E2DC] space-y-8">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827]">
-              Curated Active Packages
-            </h2>
-            <Link
-              to="/destinations"
-              className="text-xs font-semibold uppercase tracking-[0.14em] text-[#010048] hover:text-[#D94E28]"
-            >
-              Browse All →
-            </Link>
+        {matchingPackages.length > 0 && (
+          <div className="pt-12 border-t border-[#E5E2DC] space-y-8">
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827]">
+                Curated Active Packages
+              </h2>
+              <Link
+                to="/destinations"
+                className="text-xs font-semibold uppercase tracking-[0.14em] text-[#010048] hover:text-[#D94E28]"
+              >
+                Browse All &rarr;
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {matchingPackages.slice(0, 6).map((pkg) => (
+                <PackageCard key={pkg.id} pkg={pkg} />
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {matchingPackages.slice(0, 6).map((pkg) => (
-              <PackageCard key={pkg.id} pkg={pkg} />
-            ))}
-          </div>
-        </div>
+        )}
       </section>
 
       <CTASection />

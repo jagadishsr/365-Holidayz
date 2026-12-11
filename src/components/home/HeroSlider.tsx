@@ -18,58 +18,58 @@ const HERO_SLIDE_METADATA: HeroSlideMeta[] = [
   {
     id: 'slide-honeymoon',
     holidayCategory: 'Honeymoon',
-    heading: 'HONEYMOON',
-    subtitle: 'Private alpine rail journeys and secluded island retreats crafted for two.',
+    heading: 'INFINITE HORIZONS',
+    subtitle: 'Boundless romance and ultimate privacy — secluded overwater villas and hidden island escapes.',
     ctaLabel: 'Explore Honeymoon',
-    ctaLink: '/destinations?category=Honeymoon'
+    ctaLink: '/holiday-types/honeymoon'
   },
   {
     id: 'slide-family',
     holidayCategory: 'Family & Group',
-    heading: 'FAMILY & GROUP',
-    subtitle: 'Effortless international journeys paced naturally for every generation.',
+    heading: 'ALL-AGES ELEGANCE',
+    subtitle: 'Sophisticated fun for every generation — from interconnected Bali suites to private Europe tours.',
     ctaLabel: 'Explore Family Holidays',
-    ctaLink: '/destinations?category=Family+%26+Group'
+    ctaLink: '/holiday-types/family-group'
   },
   {
     id: 'slide-adventure',
     holidayCategory: 'Adventure',
-    heading: 'ADVENTURE',
-    subtitle: 'Wadi Rum desert canyons, alpine cable cars in Gabala, and island water sports.',
+    heading: 'WILD & REFINED',
+    subtitle: 'High-adrenaline meets five-star comfort — off the beaten path without leaving luxury behind.',
     ctaLabel: 'Explore Adventure',
-    ctaLink: '/destinations?category=Adventure'
+    ctaLink: '/holiday-types/adventure'
+  },
+  {
+    id: 'slide-mice',
+    holidayCategory: 'MICE & Corporate',
+    heading: 'SUMMIT & SHORE',
+    subtitle: 'Where high-level strategy meets coastal serenity — elevate your team where the boardroom meets the beach.',
+    ctaLabel: 'Explore MICE Travel',
+    ctaLink: '/holiday-types/mice-corporate'
+  },
+  {
+    id: 'slide-women-solo',
+    holidayCategory: 'Women Solo',
+    heading: 'THE LUMINOUS SOLO',
+    subtitle: 'Fearless, elegant, and fully supported — our elite collection for the independent woman.',
+    ctaLabel: 'Explore Luminous Solo',
+    ctaLink: '/holiday-types/women-solo'
   },
   {
     id: 'slide-luxury',
     holidayCategory: 'Luxury Escapes',
     heading: 'LUXURY ESCAPES',
-    subtitle: 'Private Maldives overwater infinity villas above undisturbed turquoise reefs.',
+    subtitle: 'Bespoke curated luxury travel backed by three decades of global partnerships and insight.',
     ctaLabel: 'Explore Luxury Escapes',
-    ctaLink: '/destinations?category=Luxury+Escapes'
-  },
-  {
-    id: 'slide-women-solo',
-    holidayCategory: 'Women Solo',
-    heading: 'WOMEN SOLO',
-    subtitle: 'Empowered, vetted small-group exploration from Malaysia to cosmopolitan capitals.',
-    ctaLabel: 'Explore Women Solo',
-    ctaLink: '/destinations?category=Women+Solo'
-  },
-  {
-    id: 'slide-wellness',
-    holidayCategory: 'Wellness & Retreats',
-    heading: 'WELLNESS & RETREATS',
-    subtitle: 'Serene open-air pavilions tucked inside Bali’s quiet emerald jungle valleys.',
-    ctaLabel: 'Explore Wellness Retreats',
-    ctaLink: '/destinations?category=Wellness+%26+Retreats'
+    ctaLink: '/holiday-types/luxury-escapes'
   },
   {
     id: 'slide-culture',
     holidayCategory: 'Culture & Heritage',
     heading: 'CULTURE & HERITAGE',
-    subtitle: 'Walk sunlit Istanbul mosques, rose-red Petra canyons, and Ceylon tea trails.',
+    subtitle: 'Walk sunlit Istanbul mosques, rose-red Petra canyons, and timeless Ceylon tea trails.',
     ctaLabel: 'Explore Culture & Heritage',
-    ctaLink: '/destinations?category=Culture+%26+Heritage'
+    ctaLink: '/holiday-types/culture-heritage'
   }
 ];
 

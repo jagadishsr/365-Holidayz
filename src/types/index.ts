@@ -99,10 +99,18 @@ export interface Destination {
 export interface HolidayType {
   id: string;
   slug: string;
+  collectionName?: string;
+  isElite?: boolean;
+  vibe?: string;
   title: string;
   subtitle: string;
   badge: string;
   description: string;
+  extendedStory?: string[];
+  whyChooseUs?: {
+    title: string;
+    detail: string;
+  }[];
   suitableTraveller: string;
   signatureExperiences: string[];
   recommendedDestinations: string[];

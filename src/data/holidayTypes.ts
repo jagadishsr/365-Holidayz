@@ -1,5 +1,6 @@
 /**
- * 365Holidayz - 7 Approved Holiday Categories Dataset
+ * 365Holidayz - Signature Collections, Elite Collection & Holiday Categories Dataset
+ * Synchronized with official 365Holidayz Company Profile.
  */
 
 import { HolidayType } from '../types';
@@ -8,62 +9,131 @@ export const ALL_HOLIDAY_TYPES: HolidayType[] = [
   {
     id: 'ht-honeymoon',
     slug: 'honeymoon',
+    collectionName: 'Infinite Horizons',
+    vibe: 'Boundless romance and ultimate privacy.',
     title: 'Honeymoon',
-    subtitle: 'Quiet Horizons for Two',
-    badge: 'Romantic Journeys',
+    subtitle: 'Infinite Horizons | Honeymoon Travel',
+    badge: 'Signature Collection · 01',
     description:
-      'Scenic alpine railways, private overwater suites, and unhurried sunsets crafted for newlyweds and couples seeking lasting memories.',
+      'Where the sea meets the sky and your new life begins. Infinite Horizons is our premier collection of secluded overwater villas and hidden island escapes. Backed by three decades of romance planning, we curate every sunset dinner and private excursion to ensure your first journey together is as limitless as your love.',
     suitableTraveller:
-      'Couples, newlyweds, and anniversary celebrants seeking unhurried privacy and refined comfort.',
+      'Couples, newlyweds, and anniversary celebrants seeking boundless romance, hidden island sanctuaries, and ultimate privacy.',
     signatureExperiences: [
-      'Scenic train departures across snow-covered Swiss valleys',
-      'Private overwater villa decks opening into turquoise Maldives lagoons',
-      'Candlelit coastal dinners and private sunset boat charters',
-      'Unrushed itineraries with seamless private transfers'
+      'Secluded overwater villas and private lagoon suites in the Maldives',
+      'Curated sunset dinners and private island excursions for two',
+      'Scenic alpine rail departures and boutique coastal hideaways',
+      'Unhurried romantic pacing backed by three decades of expertise'
     ],
     recommendedDestinations: ['Maldives', 'Indonesia – Bali', 'Seychelles', 'Mauritius', 'Thailand – Krabi & Phuket'],
-    imageSubject: 'Couple waiting for scenic mountain train at snow-covered Swiss train station',
-    accentQuote: 'Where quiet moments and boundless horizons intertwine into memories of a lifetime.'
+    imageSubject: 'Secluded overwater lagoon hammock and turquoise Maldives horizon for honeymooners',
+    accentQuote: 'Where the sea meets the sky and your new life begins.'
   },
   {
     id: 'ht-family-group',
     slug: 'family-group',
+    collectionName: 'All-Ages Elegance',
+    vibe: 'Sophisticated fun for every generation.',
     title: 'Family & Group',
-    subtitle: 'Effortless Togetherness',
-    badge: 'Multi-Generational Travel',
+    subtitle: 'All-Ages Elegance | Family & Group Travel',
+    badge: 'Signature Collection · 02',
     description:
-      'Naturally paced journeys across international cities and island coastlines with spacious suites, private coaches, and effortless coordination for every age.',
+      'Travel that delights the children and indulges the adults. All-Ages Elegance redefines the family holiday by balancing adventure with effortless luxury. From interconnected suites in Bali to private guided tours in Europe, we handle the logistics so you can focus on building a multi-generational legacy of memories.',
     suitableTraveller:
-      'Families across generations and private friend groups looking for seamless comfort.',
+      'Multi-generational families and private groups looking for effortless logistics, spacious suites, and memorable shared experiences.',
     signatureExperiences: [
-      'Spacious multi-bedroom coastal suites and private resort stays',
-      'Dedicated private air-conditioned vehicles and vetted local guides',
-      'Balanced itineraries with engaging cultural discovery and leisure',
-      'Indian & vegetarian dining arrangements tailored on request'
+      'Interconnected private suites and family-friendly resort villas in Bali & islands',
+      'Private guided tours across Europe, Singapore, and Southeast Asia',
+      'Dedicated private air-conditioned transfers and vetted local hosts',
+      'Tailored dining arrangements so every generation travels in comfort'
     ],
-    recommendedDestinations: ['Singapore', 'Malaysia – Langkawi', 'Vietnam – Phu Quoc', 'Thailand – Krabi & Phuket', 'Dubai'],
-    imageSubject: 'Family exploring international coastline naturally at sunlit leisure',
-    accentQuote: 'Journeys designed so parents unwind, grandparents relax, and children discover wonder.'
+    recommendedDestinations: ['Indonesia – Bali', 'Singapore', 'Malaysia – Langkawi', 'Vietnam – Phu Quoc', 'Europe'],
+    imageSubject: 'Multi-generational family enjoying sunlit tropical coastline together',
+    accentQuote: 'Travel that delights the children and indulges the adults.'
   },
   {
     id: 'ht-adventure',
     slug: 'adventure',
+    collectionName: 'Wild & Refined',
+    vibe: 'High-adrenaline meets five-star comfort.',
     title: 'Adventure',
-    subtitle: 'Highlands, Trails & Horizons',
-    badge: 'Active Exploration',
+    subtitle: 'Wild & Refined | Adventure Travel',
+    badge: 'Signature Collection · 03',
     description:
-      'Trekking spectacular Central Asian mountain ridges, traversing desert canyons, and flying over Cappadocia at sunrise without sacrificing rest.',
+      'For the soul that seeks the thrill but demands the finest. Wild & Refined takes you off the beaten path without leaving luxury behind. Whether it’s a private safari in Africa or trekking the peaks of Thailand, we pair rugged, authentic experiences with the world’s most elite accommodations. Adventure, elevated.',
     suitableTraveller:
-      'Active explorers and nature lovers drawn to dramatic alpine trails and raw landscapes.',
+      'Explorers and thrill-seekers who want rugged, authentic outdoor discovery paired with five-star hospitality.',
     signatureExperiences: [
-      'Guided mountain cable car ascents in Gabala and Caucasus canyons in Georgia',
-      'Sunrise Bosphorus and coastal journeys across Turkey',
-      '4x4 desert expeditions in Wadi Rum and Jebel Akhdar',
-      'Island cliff hikes and marine canyon explorations'
+      'Private wildlife safaris and off-the-beaten-path mountain expeditions',
+      'Trekking Thailand’s lush northern peaks, white-water rafting & island trails',
+      '4x4 desert expeditions in Wadi Rum and Caucasus highlands in Georgia & Azerbaijan',
+      'Handpicked five-star lodges and boutique retreats at the end of every trail'
     ],
-    recommendedDestinations: ['Georgia', 'Azerbaijan', 'Jordan', 'Istanbul & Turkey', 'Sultanate of Oman'],
-    imageSubject: 'Travellers exploring dramatic alpine mountain valleys and trails',
-    accentQuote: 'The thrill of untamed wilderness, paired with the comfort of a thoughtful return.'
+    recommendedDestinations: ['Thailand – Krabi & Phuket', 'Georgia', 'Azerbaijan', 'Jordan', 'Sultanate of Oman'],
+    imageSubject: 'Guided white-water adventure and mountain trekking paired with five-star retreats',
+    accentQuote: 'High-adrenaline meets five-star comfort. Adventure, elevated.'
+  },
+  {
+    id: 'ht-mice-corporate',
+    slug: 'mice-corporate',
+    collectionName: 'Summit & Shore',
+    vibe: 'Professional breakthrough in a paradise setting.',
+    title: 'MICE & Corporate',
+    subtitle: 'Summit & Shore | MICE Travel',
+    badge: 'Signature Collection · 04',
+    description:
+      'Where high-level strategy meets coastal serenity. Summit & Shore is our signature framework for corporate retreats, conferences, and incentive travel. We transform business agendas into inspiring experiences, providing the perfect backdrop for leadership, networking, and celebration. Elevate your team’s vision where the boardroom meets the beach.',
+    suitableTraveller:
+      'Executive leadership teams, corporate groups, conference organisers, and incentive delegations seeking seamless event and travel execution.',
+    signatureExperiences: [
+      'Curated executive retreats and coastal conferences in Bali, Dubai, and Bahrain',
+      'End-to-end event management in partnership with our sister venture 365Eventz',
+      'Professional corporate gala coverage and film production via K7photography',
+      'Group flight coordination, VIP transfers, team-building excursions, and gala dinners'
+    ],
+    recommendedDestinations: ['Indonesia – Bali', 'Dubai & UAE', 'Kingdom of Bahrain', 'Singapore', 'Malaysia – Langkawi'],
+    imageSubject: 'Executive corporate travellers arriving for an international summit and coastal retreat',
+    accentQuote: 'Elevate your team’s vision where the boardroom meets the beach.'
+  },
+  {
+    id: 'ht-women-solo',
+    slug: 'women-solo',
+    collectionName: 'The Luminous Solo',
+    isElite: true,
+    vibe: 'Fearless, Elegant, and Fully Supported.',
+    title: 'Women Solo',
+    subtitle: "The Luminous Solo | Women's Solo Travel",
+    badge: 'Our Elite Collection',
+    description:
+      'A journey of self-discovery, designed with the precision of 30 years of global expertise. The Luminous Solo is our elite collection of safe, sophisticated, and deeply enriching escapes for the independent woman.',
+    extendedStory: [
+      'We believe solo travel shouldn’t mean being alone—it means being free. From hand-picked boutique stays to private, vetted guides, we handle every detail so you can focus on your own luminous glow.',
+      'Whether you’re seeking a meditative retreat or a vibrant city escape, travel with the confidence that an expert is watching over every step of your journey. Step into your light. The world is waiting.'
+    ],
+    whyChooseUs: [
+      {
+        title: 'Vetted Safety',
+        detail: 'Backed by 30 years of safe international travel expertise, verified properties, and trusted local partners.'
+      },
+      {
+        title: 'The "Business-Leisure" Twist',
+        detail: 'Ideal for the modern woman entrepreneur or professional looking to recharge seamlessly between ventures.'
+      },
+      {
+        title: 'The "Solo, Not Alone" Promise',
+        detail: '24/7 support so you have a dedicated virtual concierge from 365Holidayz at your fingertips throughout the trip.'
+      }
+    ],
+    suitableTraveller:
+      'Independent women and entrepreneurs seeking fearless, elegant, and deeply enriching international escapes with full 24/7 support.',
+    signatureExperiences: [
+      'Hand-picked boutique stays in safe, inspiring destinations from Vietnam to Bali',
+      'Private, vetted local guides and curated small-group camaraderie when desired',
+      'Seamless "Business-Leisure" escapes designed to recharge between ventures',
+      '24/7 virtual concierge support from the 365Holidayz India desk throughout your journey'
+    ],
+    recommendedDestinations: ['Vietnam – Phu Quoc', 'Indonesia – Bali', 'Malaysia – Langkawi', 'Singapore', 'Georgia'],
+    imageSubject: 'Independent woman traveller walking across Da Nang Golden Bridge surrounded by mountain clouds',
+    accentQuote: "Solo travel shouldn't mean being alone—it means being free. Step into your light."
   },
   {
     id: 'ht-luxury-escapes',
@@ -72,38 +142,18 @@ export const ALL_HOLIDAY_TYPES: HolidayType[] = [
     subtitle: 'Discreet Splendour',
     badge: 'Handpicked Sanctuaries',
     description:
-      'Exclusive Maldives infinity pool villas, private yacht charters, iconic Mediterranean clifftop suites, and quiet concierge care from gate to gate.',
+      'Exclusive Maldives infinity pool villas, private yacht charters, iconic European alpine retreats, and quiet concierge care from gate to gate.',
     suitableTraveller:
       'Discerning travellers who prioritize architecture, calm privacy, and elevated personal attention.',
     signatureExperiences: [
       'Overwater infinity villas framed by coral reefs in the Maldives',
       'Private granite beach sanctuaries and lagoon cruises in Seychelles & Mauritius',
       'Private VIP airport meet-and-assist and luxury sedan transfers',
-      'Curated stays handpicked across 30+ years of industry relationships'
+      'Curated stays handpicked across 30+ years of global partnerships'
     ],
-    recommendedDestinations: ['Maldives', 'Seychelles', 'Mauritius', 'Dubai & UAE', 'Istanbul & Turkey'],
+    recommendedDestinations: ['Maldives', 'Seychelles', 'Mauritius', 'Dubai & UAE', 'Switzerland'],
     imageSubject: 'Exclusive Maldives villa infinity pool and turquoise Indian Ocean lagoon',
     accentQuote: 'Discreet luxury that whispers rather than shouts.'
-  },
-  {
-    id: 'ht-women-solo',
-    slug: 'women-solo',
-    title: 'Women Solo',
-    subtitle: 'Empowered Independent Journeys',
-    badge: 'Guided & Safe',
-    description:
-      'Confident solo exploration across vibrant Malaysian streets, serene Balinese sanctuaries, and trusted small-group departures with vetted local guides.',
-    suitableTraveller:
-      'Independent women seeking authentic exploration supported by trusted local partners and warm hospitality.',
-    signatureExperiences: [
-      'Curated boutique stays in walkable, safe international quarters',
-      'Guided street, market, and cultural walks in Malaysia and Singapore',
-      'Small international travel groups balancing freedom with camaraderie',
-      '24x7 India-desk support and verified private transfers'
-    ],
-    recommendedDestinations: ['Malaysia – Langkawi', 'Indonesia – Bali', 'Vietnam – Phu Quoc', 'Singapore', 'Georgia'],
-    imageSubject: 'Young South Indian woman exploring vibrant Malaysian streets with local guide and small travel group',
-    accentQuote: 'Complete autonomy supported every step of the way by three decades of care.'
   },
   {
     id: 'ht-wellness-retreats',
@@ -146,3 +196,9 @@ export const ALL_HOLIDAY_TYPES: HolidayType[] = [
     accentQuote: 'Stories written in sandstone, mosaic tile, and living local tradition.'
   }
 ];
+
+export const SIGNATURE_COLLECTIONS = ALL_HOLIDAY_TYPES.filter(
+  (ht) => Boolean(ht.collectionName) && !ht.isElite
+);
+
+export const ELITE_COLLECTION = ALL_HOLIDAY_TYPES.find((ht) => ht.isElite);

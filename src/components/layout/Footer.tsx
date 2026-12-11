@@ -24,7 +24,7 @@ const FEATURED_LINKS = [
 ];
 
 export const Footer: React.FC = () => {
-  const { phone1, phone2, email, instagram, facebook } = CLIENT_ASSETS.verifiedContacts;
+  const { phone1, phone2, email, secondaryEmail, instagram, facebook } = CLIENT_ASSETS.verifiedContacts;
 
   return (
     <footer className="bg-[#111827] text-[#FAF9F6] pt-20 pb-12">
@@ -45,13 +45,13 @@ export const Footer: React.FC = () => {
                   365Holidayz
                 </span>
                 <span className="text-[10px] uppercase tracking-[0.24em] text-[#9CA3AF]">
-                  Premium Tours &amp; Travel
+                  Premium Tours &amp; Travels
                 </span>
               </div>
             </Link>
 
             <p className="text-sm text-[#D1D5DB] leading-relaxed max-w-md">
-              Over three decades of hands-on international travel curation. Private stays, verified local partners, and thoughtful routing tailored around your pace.
+              {CLIENT_ASSETS.brandTagline}. Over three decades of international travel wisdom&mdash;we don&rsquo;t just book tickets, we design memories.
             </p>
 
             {/* Social Icons */}
@@ -146,9 +146,16 @@ export const Footer: React.FC = () => {
                 <Mail className="w-4 h-4 text-[#D94E28] shrink-0" />
                 <span>{email}</span>
               </a>
+              <a
+                href={`mailto:${secondaryEmail}`}
+                className="flex items-center gap-2.5 hover:text-white transition-colors break-all"
+              >
+                <Mail className="w-4 h-4 text-[#D94E28] shrink-0" />
+                <span>{secondaryEmail}</span>
+              </a>
             </div>
             <p className="text-xs text-[#9CA3AF] pt-2 leading-relaxed">
-              In association with 365Eventz for destination weddings, milestone celebrations, and corporate retreats.
+              In association with 365Eventz &amp; K7photography for destination weddings, milestone celebrations, photography, and corporate MICE retreats.
             </p>
           </div>
         </div>

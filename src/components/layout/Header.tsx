@@ -81,7 +81,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenEnquiry }) => {
                 transparentMode ? 'text-white/80' : 'text-[#6B7280]'
               }`}
             >
-              Premium Tours &amp; Travel
+              Premium Tours &amp; Travels
             </span>
           </div>
         </Link>

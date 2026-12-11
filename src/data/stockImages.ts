@@ -16,6 +16,11 @@ import happyClientFamilyImg from '../assets/images/happy_client_family_179489386
 import happyClientCoupleImg from '../assets/images/happy_client_couple_1794893867435.jpg';
 import happyClientGroupImg from '../assets/images/happy_client_group_1794893867174.jpg';
 
+// Core Team Portraits (Extracted from Official 365Holidayz Profile)
+import teamKesavanImg from '../assets/team/kesavan.jpg';
+import teamFathimaZehraImg from '../assets/team/fathima_zehra.jpg';
+import teamRoselineImg from '../assets/team/roseline.jpg';
+
 export const GENERATED_ASSETS = {
   swissHoneymoon: heroSwissHoneymoonImg,
   maldivesLuxury: heroMaldivesLuxuryImg,
@@ -62,10 +67,12 @@ export function resolveAssetUrl(path: string): string {
 export const CLIENT_ASSETS = {
   logo: clientLogoImg || './assets/aistudio/365-Logo-circle.png',
   founderPhoto: './assets/aistudio/aameenataj_46a39b42.jpg',
+  brandTagline: 'Bespoke curated luxury travel specialist',
   verifiedContacts: {
-    phone1: '+91 8939958899',
-    phone2: '+91 9444179215',
+    phone1: '+91 89399 58899',
+    phone2: '+91 94441 79215',
     email: '24x7support@365holidayz.com',
+    secondaryEmail: 'info@anglobalhospitality.com',
     whatsappCommunity:
       'https://wa.me/918939958899?text=Hi%20365Holidayz,%20I%20would%20like%20to%20plan%20a%20bespoke%20holiday.',
     instagram: 'https://www.instagram.com/365_holidayz?igsh=MXU3dXhlbnd5MWttdw==',
@@ -156,11 +163,12 @@ export const DESTINATION_STOCK_IMAGES: Record<string, string> = {
 
 // Holiday Types photography
 export const HOLIDAY_TYPE_STOCK_IMAGES: Record<string, string> = {
-  'ht-honeymoon': heroSwissHoneymoonImg,
+  'ht-honeymoon': heroMaldivesLuxuryImg,
   'ht-family-group': happyClientFamilyImg,
   'ht-adventure': heroKazakhstanAdventureImg,
-  'ht-luxury-escapes': heroMaldivesLuxuryImg,
-  'ht-women-solo': 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1400&q=80',
+  'ht-mice-corporate': 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1400&q=80',
+  'ht-luxury-escapes': heroSwissHoneymoonImg,
+  'ht-women-solo': 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1400&q=80',
   'ht-wellness-retreats': heroBaliWellnessImg,
   'ht-culture-heritage': heroUzbekistanCultureImg
 };
@@ -204,8 +212,67 @@ export const PACKAGE_STOCK_IMAGES: Record<string, string> = {
 
 export const ABOUT_TEAM_IMAGES = {
   founder: './assets/aistudio/aameenataj_46a39b42.jpg',
+  kesavan: teamKesavanImg,
+  fathimaZehra: teamFathimaZehraImg,
+  roseline: teamRoselineImg,
   editorialSpread: introSeAsiaImg
 };
+
+export interface CoreTeamMember {
+  id: string;
+  name: string;
+  role: string;
+  affiliation: string;
+  experienceBadge: string;
+  image: string;
+  bio: string[];
+  highlightNote?: string;
+}
+
+export const CORE_TEAM_MEMBERS: CoreTeamMember[] = [
+  {
+    id: 'team-kesavan',
+    name: 'V. Kesavan',
+    role: 'Director',
+    affiliation: '365Eventz · K7photography',
+    experienceBadge: '20+ Years',
+    image: teamKesavanImg,
+    bio: [
+      'Started his career in photography and videography, and was groomed to conduct wedding events, corporate events, and MICE gatherings with 20 years of extensive event management experience.',
+      'Co-founded 365Eventz alongside 365Holidayz to offer comprehensive event management services spanning intimate private celebrations to large-scale corporate gatherings.',
+      'Leads signature photography and videography services under K7photography — a renowned name in the industry for over two decades.'
+    ],
+    highlightNote: 'Backbone of both 365Holidayz and 365Eventz'
+  },
+  {
+    id: 'team-fathima-zehra',
+    name: 'Fathima Zehra',
+    role: 'Vice President — Business Development & IT',
+    affiliation: '365Holidayz · IRAIVI Charitable Trust',
+    experienceBadge: 'Hotel Mgmt · 2008',
+    image: teamFathimaZehraImg,
+    bio: [
+      'Hospitality specialist by profession who earned her Hotel Management Degree in 2008 and worked across leading international hotel brands in India and overseas.',
+      'Drives Business Development and heads the IT Department at 365Holidayz, blending hospitality standards with modern operations.',
+      'Dedicated humanitarian and founder of IRAIVI LGBTQ CHARITABLE TRUST, championing long-standing community support for the LGBTQ community, women, and children.'
+    ],
+    highlightNote: 'Hospitality leader & social impact advocate'
+  },
+  {
+    id: 'team-roseline',
+    name: 'Roseline',
+    role: 'Travel Consultant',
+    affiliation: 'Holiday Operations · 365Holidayz',
+    experienceBadge: '20+ Years',
+    image: teamRoselineImg,
+    bio: [
+      'Seasoned hospitality and travel professional bringing over 20 years of hands-on experience in the Travel and Tourism industry.',
+      'Held senior leadership and operational positions across respected global travel platforms including Sita Travel and Amadeus.',
+      'Oversees holiday operations at 365Holidayz, ensuring every itinerary is backed by deep technical routing knowledge and seamless execution.'
+    ],
+    highlightNote: 'Former senior specialist at Sita Travel & Amadeus'
+  }
+];
 
 // Verified default gallery albums per destination (3+ distinct travel photographs when sheet img1..img8 are empty)
 export const DESTINATION_GALLERY_FALLBACKS: Record<string, string[]> = {

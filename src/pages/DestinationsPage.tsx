@@ -166,10 +166,9 @@ export const DestinationsPage: React.FC<DestinationsPageProps> = ({
                 <option value="">All Holiday Categories</option>
                 {ALL_HOLIDAY_TYPES.map((ht) => (
                   <option key={ht.id} value={ht.title}>
-                    {ht.title}
+                    {ht.collectionName ? `${ht.collectionName} (${ht.title})` : ht.title}
                   </option>
                 ))}
-                <option value="MICE & Corporate">MICE &amp; Corporate</option>
               </select>
             </div>
           </div>
