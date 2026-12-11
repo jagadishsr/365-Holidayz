@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { HeroSheetSlideMedia, HolidayCategory } from '../../types';
+import { GENERATED_ASSETS } from '../../data/stockImages';
 
 const SLIDE_DURATION_MS = 6000;
 
@@ -12,6 +13,7 @@ interface HeroSlideMeta {
   subtitle: string;
   ctaLabel: string;
   ctaLink: string;
+  loaderBackdrop: string;
 }
 
 const HERO_SLIDE_METADATA: HeroSlideMeta[] = [
@@ -21,7 +23,8 @@ const HERO_SLIDE_METADATA: HeroSlideMeta[] = [
     heading: 'INFINITE HORIZONS',
     subtitle: 'Boundless romance and ultimate privacy — secluded overwater villas and hidden island escapes.',
     ctaLabel: 'Explore Honeymoon',
-    ctaLink: '/holiday-types/honeymoon'
+    ctaLink: '/holiday-types/honeymoon',
+    loaderBackdrop: GENERATED_ASSETS.maldivesLuxury
   },
   {
     id: 'slide-family',
@@ -29,7 +32,8 @@ const HERO_SLIDE_METADATA: HeroSlideMeta[] = [
     heading: 'ALL-AGES ELEGANCE',
     subtitle: 'Sophisticated fun for every generation — from interconnected Bali suites to private Europe tours.',
     ctaLabel: 'Explore Family Holidays',
-    ctaLink: '/holiday-types/family-group'
+    ctaLink: '/holiday-types/family-group',
+    loaderBackdrop: GENERATED_ASSETS.introSeAsia
   },
   {
     id: 'slide-adventure',
@@ -37,7 +41,8 @@ const HERO_SLIDE_METADATA: HeroSlideMeta[] = [
     heading: 'WILD & REFINED',
     subtitle: 'High-adrenaline meets five-star comfort — off the beaten path without leaving luxury behind.',
     ctaLabel: 'Explore Adventure',
-    ctaLink: '/holiday-types/adventure'
+    ctaLink: '/holiday-types/adventure',
+    loaderBackdrop: GENERATED_ASSETS.kazakhstanAdventure
   },
   {
     id: 'slide-mice',
@@ -45,7 +50,8 @@ const HERO_SLIDE_METADATA: HeroSlideMeta[] = [
     heading: 'SUMMIT & SHORE',
     subtitle: 'Where high-level strategy meets coastal serenity — elevate your team where the boardroom meets the beach.',
     ctaLabel: 'Explore MICE Travel',
-    ctaLink: '/holiday-types/mice-corporate'
+    ctaLink: '/holiday-types/mice-corporate',
+    loaderBackdrop: GENERATED_ASSETS.maldivesLuxury
   },
   {
     id: 'slide-women-solo',
@@ -53,7 +59,8 @@ const HERO_SLIDE_METADATA: HeroSlideMeta[] = [
     heading: 'THE LUMINOUS SOLO',
     subtitle: 'Fearless, elegant, and fully supported — our elite collection for the independent woman.',
     ctaLabel: 'Explore Luminous Solo',
-    ctaLink: '/holiday-types/women-solo'
+    ctaLink: '/holiday-types/women-solo',
+    loaderBackdrop: GENERATED_ASSETS.baliWellness
   },
   {
     id: 'slide-luxury',
@@ -61,7 +68,8 @@ const HERO_SLIDE_METADATA: HeroSlideMeta[] = [
     heading: 'LUXURY ESCAPES',
     subtitle: 'Bespoke curated luxury travel backed by three decades of global partnerships and insight.',
     ctaLabel: 'Explore Luxury Escapes',
-    ctaLink: '/holiday-types/luxury-escapes'
+    ctaLink: '/holiday-types/luxury-escapes',
+    loaderBackdrop: GENERATED_ASSETS.swissHoneymoon
   },
   {
     id: 'slide-culture',
@@ -69,7 +77,8 @@ const HERO_SLIDE_METADATA: HeroSlideMeta[] = [
     heading: 'CULTURE & HERITAGE',
     subtitle: 'Walk sunlit Istanbul mosques, rose-red Petra canyons, and timeless Ceylon tea trails.',
     ctaLabel: 'Explore Culture & Heritage',
-    ctaLink: '/holiday-types/culture-heritage'
+    ctaLink: '/holiday-types/culture-heritage',
+    loaderBackdrop: GENERATED_ASSETS.uzbekistanCulture
   }
 ];
 
@@ -134,6 +143,8 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ heroMedia = [], loading 
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [transitionKey, setTransitionKey] = useState(0);
   const [failedVideos, setFailedVideos] = useState<Record<string, boolean>>({});
+  const [playingVideos, setPlayingVideos] = useState<Record<string, boolean>>({});
+  const fallbackTimersRef = useRef<Record<string, number>>({});
 
   // Pick a fresh random opening slide strictly once sheet slides are ready
   useEffect(() => {
@@ -147,17 +158,52 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ heroMedia = [], loading 
 
   useEffect(() => {
     setFailedVideos({});
+    setPlayingVideos({});
+    Object.values(fallbackTimersRef.current).forEach((t) => window.clearTimeout(t));
+    fallbackTimersRef.current = {};
   }, [heroMedia]);
 
-  // Listen to YouTube IFrame API postMessage errors (e.g. blocked/private/unavailable video)
+  useEffect(() => {
+    return () => {
+      Object.values(fallbackTimersRef.current).forEach((t) => window.clearTimeout(t));
+    };
+  }, []);
+
+  // Listen to YouTube IFrame API postMessage events (playing state & error detection)
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (typeof event.origin !== 'string' || !event.origin.includes('youtube.com')) return;
       if (typeof event.data !== 'string') return;
       try {
-        const payload = JSON.parse(event.data) as { event?: string; id?: string; info?: unknown };
-        if (payload?.event === 'onError' && payload.id) {
-          setFailedVideos((prev) => ({ ...prev, [payload.id!]: true }));
+        const payload = JSON.parse(event.data) as {
+          event?: string;
+          id?: string;
+          info?: number | { playerState?: number };
+        };
+        const slideId = payload?.id;
+        if (!slideId) return;
+
+        if (payload.event === 'onError') {
+          if (fallbackTimersRef.current[slideId]) {
+            window.clearTimeout(fallbackTimersRef.current[slideId]);
+          }
+          setFailedVideos((prev) => ({ ...prev, [slideId]: true }));
+          setPlayingVideos((prev) => ({ ...prev, [slideId]: false }));
+          return;
+        }
+
+        const isNowPlaying =
+          (payload.event === 'onStateChange' && payload.info === 1) ||
+          (payload.event === 'infoDelivery' &&
+            typeof payload.info === 'object' &&
+            payload.info !== null &&
+            payload.info.playerState === 1);
+
+        if (isNowPlaying) {
+          if (fallbackTimersRef.current[slideId]) {
+            window.clearTimeout(fallbackTimersRef.current[slideId]);
+          }
+          setPlayingVideos((prev) => (prev[slideId] ? prev : { ...prev, [slideId]: true }));
         }
       } catch {
         // Ignore non-JSON postMessage frames
@@ -209,21 +255,36 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ heroMedia = [], loading 
     return () => window.clearInterval(timer);
   }, [currentIndex, slides.length, goNext]);
 
-  // Clean loading state prior to sheet sync so old stock assets never flash or collide
+  // Instant scenic tropical beach opening frame while Google Sheet & YouTube initialize
   if (slides.length === 0) {
     return (
       <section
-        className="relative w-full h-[88vh] min-h-[600px] lg:h-[94vh] overflow-hidden bg-[#111827] text-white"
+        className="relative w-full h-[88vh] min-h-[600px] lg:h-[94vh] overflow-hidden bg-[#0F172A] text-white"
         aria-label="Signature Holiday Experiences"
       >
+        <img
+          src={GENERATED_ASSETS.maldivesLuxury}
+          alt="Sunlit turquoise island beach horizon"
+          className="absolute inset-0 w-full h-full object-cover animate-hero-mild-zoom"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/40 pointer-events-none" />
         <div className="relative z-20 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-14 sm:pb-20">
-          <div className="max-w-3xl space-y-4">
-            <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[0.98]">
-              {loading ? 'CURATED HOLIDAYS' : HERO_SLIDE_METADATA[0].heading}
+          <div className="max-w-3xl space-y-5">
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[0.98] text-balance">
+              {loading ? HERO_SLIDE_METADATA[0].heading : HERO_SLIDE_METADATA[0].heading}
             </h1>
-            <p className="text-base sm:text-xl text-white/80 max-w-2xl">
+            <p className="text-base sm:text-xl text-white/90 max-w-2xl leading-relaxed">
               {HERO_SLIDE_METADATA[0].subtitle}
             </p>
+            <div className="pt-2">
+              <Link
+                to={HERO_SLIDE_METADATA[0].ctaLink}
+                className="inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-white text-[#111827] hover:bg-[#D94E28] hover:text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors shadow-lg"
+              >
+                <span>{HERO_SLIDE_METADATA[0].ctaLabel}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -235,7 +296,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ heroMedia = [], loading 
 
   return (
     <section
-      className="relative w-full h-[88vh] min-h-[600px] lg:h-[94vh] overflow-hidden bg-[#111827] text-white"
+      className="relative w-full h-[88vh] min-h-[600px] lg:h-[94vh] overflow-hidden bg-[#0F172A] text-white"
       aria-label="Signature Holiday Experiences"
     >
       {slides.map((slide, idx) => {
@@ -247,8 +308,12 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ heroMedia = [], loading 
         const shouldMount = isCurrent || isExiting || isNext;
         const yt = parseYouTubeEmbed(slide.videoUrl);
         const isVideoFailed = Boolean(failedVideos[slide.id]) || !slide.videoUrl;
+        const isVideoPlaying = Boolean(playingVideos[slide.id]) && !isVideoFailed;
         const canPlayYt = Boolean(yt) && !isVideoFailed;
         const canPlayMp4 = Boolean(slide.videoUrl) && !yt && !isVideoFailed;
+
+        // Instant scenic backdrop shown as loader while video buffers (and as fallback if video fails)
+        const backdropSrc = slide.fallbackImageUrl || slide.loaderBackdrop || GENERATED_ASSETS.maldivesLuxury;
 
         const zClass = isCurrent
           ? 'z-20 animate-hero-bounce-enter'
@@ -259,20 +324,24 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ heroMedia = [], loading 
               : 'opacity-0 -z-10 pointer-events-none';
 
         return (
-          <div key={slide.id} className={`absolute inset-0 bg-[#111827] ${zClass}`}>
-            {/* Custom Fallback Image from Row 6 under vid1..vid6 (Only shown when video fails or is absent) */}
-            {isVideoFailed && slide.fallbackImageUrl && (
-              <img
-                src={slide.fallbackImageUrl}
-                alt={slide.heading}
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover animate-hero-mild-zoom"
-              />
-            )}
+          <div key={slide.id} className={`absolute inset-0 bg-[#0F172A] ${zClass}`}>
+            {/* Immediate Scenic Beach / Nature Loader Frame (visible while video buffers & if video fails) */}
+            <img
+              src={backdropSrc}
+              alt={slide.heading}
+              referrerPolicy="no-referrer"
+              className={`absolute inset-0 w-full h-full object-cover animate-hero-mild-zoom transition-opacity duration-700 ${
+                isVideoPlaying ? 'opacity-0' : 'opacity-100'
+              }`}
+            />
 
-            {/* Primary Sheet YouTube Video Layer (pre-warmed on next slide so transitions never black out) */}
+            {/* Primary Sheet YouTube Video Layer (fades in smoothly only once video begins playing, hiding YouTube's black loader) */}
             {canPlayYt && yt && shouldMount && (
-              <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              <div
+                className={`absolute inset-0 overflow-hidden pointer-events-none transition-opacity duration-700 ease-out ${
+                  isVideoPlaying ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
                 <iframe
                   key={`${slide.id}-yt-${yt.id}`}
                   src={yt.embedUrl}
@@ -282,19 +351,31 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ heroMedia = [], loading 
                   onLoad={(e) => {
                     try {
                       e.currentTarget.contentWindow?.postMessage(
-                        JSON.stringify({ event: 'listening', id: slide.id }),
+                        JSON.stringify({ event: 'listening', id: slide.id, channel: 'widget' }),
                         '*'
                       );
                     } catch {
                       // Ignore cross-origin frame postMessage restrictions
                     }
+                    // Safety reveal if browser suppresses YouTube postMessage infoDelivery
+                    if (fallbackTimersRef.current[slide.id]) {
+                      window.clearTimeout(fallbackTimersRef.current[slide.id]);
+                    }
+                    fallbackTimersRef.current[slide.id] = window.setTimeout(() => {
+                      setPlayingVideos((prev) =>
+                        prev[slide.id] ? prev : { ...prev, [slide.id]: true }
+                      );
+                    }, 1800);
                   }}
-                  onError={() =>
+                  onError={() => {
+                    if (fallbackTimersRef.current[slide.id]) {
+                      window.clearTimeout(fallbackTimersRef.current[slide.id]);
+                    }
                     setFailedVideos((prev) => ({
                       ...prev,
                       [slide.id]: true
-                    }))
-                  }
+                    }));
+                  }}
                   className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[177.78vh] min-w-full h-[56.25vw] min-h-full scale-[1.18] border-0 pointer-events-none"
                 />
               </div>
@@ -310,13 +391,18 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ heroMedia = [], loading 
                 loop
                 playsInline
                 preload="auto"
+                onPlaying={() =>
+                  setPlayingVideos((prev) => (prev[slide.id] ? prev : { ...prev, [slide.id]: true }))
+                }
                 onError={() =>
                   setFailedVideos((prev) => ({
                     ...prev,
                     [slide.id]: true
                   }))
                 }
-                className="absolute inset-0 w-full h-full object-cover"
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out ${
+                  isVideoPlaying ? 'opacity-100' : 'opacity-0'
+                }`}
               />
             )}
 
