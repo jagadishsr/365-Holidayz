@@ -7,12 +7,14 @@ import { ImagePlaceholder } from '../common/ImagePlaceholder';
 interface DestinationCardProps {
   destination: Destination;
   startingPrice?: string;
+  packageCount?: number;
   className?: string;
 }
 
 export const DestinationCard: React.FC<DestinationCardProps> = ({
   destination,
   startingPrice,
+  packageCount,
   className = ''
 }) => {
   const titleText = destination.displayLabel || destination.name;
@@ -33,8 +35,11 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({
 
       <div className="absolute inset-x-0 bottom-0 p-5 z-20 flex items-end justify-between gap-3">
         <div className="space-y-1 min-w-0">
-          <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-white/75 truncate">
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-white/80 truncate">
             {destination.region}
+            {typeof packageCount === 'number' && packageCount > 0
+              ? ` · ${packageCount} ${packageCount === 1 ? 'Package' : 'Packages'}`
+              : ''}
           </span>
           <h3 className="font-display text-xl sm:text-2xl font-bold text-white leading-tight group-hover:text-[#FAF9F6] transition-colors">
             {titleText}

@@ -157,6 +157,15 @@ export interface HappyClientGalleryItem {
   description: string;
 }
 
+export interface VideoTestimonialItem {
+  id: string;
+  slotLabel: string;
+  youtubeUrl: string;
+  videoId: string;
+  title: string;
+  description?: string;
+}
+
 export interface EnquiryData {
   fullName: string;
   email: string;

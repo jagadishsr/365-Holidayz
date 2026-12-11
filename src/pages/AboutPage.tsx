@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Camera, Sparkles } from 'lucide-react';
+import { ArrowRight, Camera } from 'lucide-react';
 import {
   ABOUT_TEAM_IMAGES,
   CLIENT_ASSETS,
@@ -164,48 +164,55 @@ export const AboutPage: React.FC = () => {
       </section>
 
       {/* Sister Entity Feature: 365Eventz & K7photography */}
-      <section className="py-20 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-20 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch bg-white border border-[#E5E2DC] rounded-2xl overflow-hidden p-6 sm:p-10">
           <div className="lg:col-span-6 space-y-5 flex flex-col justify-center">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#D94E28]">
-              <span>Sister Venture</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#D94E28]">
+              <span>{CLIENT_ASSETS.parentCompany}</span>
               <span aria-hidden="true" className="text-[#9CA3AF]">&middot;</span>
               <span className="text-[#4B5563]">365Eventz &amp; K7photography</span>
             </div>
             <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-[#111827] tracking-tight text-balance">
-              From Destination Weddings to Corporate Summits
+              {CLIENT_ASSETS.eventzTagline}
             </h2>
             <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
-              Together with Director <strong className="text-[#111827]">V. Kesavan</strong>, our associate entity <strong className="text-[#111827]">365Eventz</strong> delivers end-to-end event management spanning intimate private celebrations, destination weddings, and international corporate &amp; MICE conferences.
+              Together with Director <strong className="text-[#111827]">V. Kesavan</strong>, our associate entity <strong className="text-[#111827]">365Eventz</strong> delivers end-to-end event production, while <strong className="text-[#111827]">K7photography</strong> brings <strong className="text-[#111827]">over 25 years of excellence</strong> in photography and videography.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E5E2DC]">
-              <div className="space-y-1.5 pt-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#010048]">
-                  <Sparkles className="w-4 h-4 text-[#D94E28] shrink-0" />
-                  <span>365Eventz</span>
-                </div>
-                <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                  Comprehensive event production from private parties to executive corporate gatherings, backed by 20 years of event mastery.
-                </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-[#E5E2DC]">
+              <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E2DC] space-y-1">
+                <p className="text-sm font-bold text-[#010048]">Joyful Birthdays</p>
+                <p className="text-xs text-[#4B5563]">Milestone celebrations styled with warmth and seamless hosting.</p>
               </div>
-              <div className="space-y-1.5 pt-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#010048]">
-                  <Camera className="w-4 h-4 text-[#D94E28] shrink-0" />
-                  <span>K7photography</span>
-                </div>
-                <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                  Our signature photography and videography house&mdash;a renowned industry name for more than two decades.
-                </p>
+              <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E2DC] space-y-1">
+                <p className="text-sm font-bold text-[#010048]">Exquisite Weddings</p>
+                <p className="text-xs text-[#4B5563]">Intimate ceremonies and destination weddings end to end.</p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E2DC] space-y-1">
+                <p className="text-sm font-bold text-[#010048]">Corporate Product Launches</p>
+                <p className="text-xs text-[#4B5563]">Brand unveilings with crisp staging and guest coordination.</p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E2DC] space-y-1">
+                <p className="text-sm font-bold text-[#010048]">Premier Corporate Events</p>
+                <p className="text-xs text-[#4B5563]">Executive conferences, galas, and international MICE retreats.</p>
               </div>
             </div>
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap items-center gap-5">
               <Link
                 to="/holiday-types/mice-corporate"
                 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#010048] hover:text-[#D94E28] transition-colors"
               >
-                <span>Explore Summit &amp; Shore MICE Travel</span>
+                <span>Explore Summit &amp; Shore MICE</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
+              <a
+                href={CLIENT_ASSETS.k7Website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#D94E28] hover:text-[#010048] transition-colors"
+              >
+                <Camera className="w-4 h-4" />
+                <span>Visit K7photography.com</span>
+              </a>
             </div>
           </div>
 
@@ -215,6 +222,35 @@ export const AboutPage: React.FC = () => {
               alt="Three decades of curated international travel and milestone celebrations"
               className="w-full h-full object-cover"
             />
+          </div>
+        </div>
+
+        {/* Registered & Branch Offices Strip */}
+        <div className="bg-white border border-[#E5E2DC] rounded-2xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="md:col-span-5 space-y-1">
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#D94E28] block">
+              Corporate Umbrella
+            </span>
+            <p className="font-display text-lg sm:text-xl font-extrabold text-[#010048]">
+              {CLIENT_ASSETS.parentCompany}
+            </p>
+            <p className="text-xs text-[#6B7280]">{CLIENT_ASSETS.brandSubtitle}</p>
+          </div>
+          <div className="md:col-span-4 space-y-1 border-t md:border-t-0 md:border-l border-[#E5E2DC] pt-4 md:pt-0 md:pl-6">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6B7280] block">
+              Registered Office
+            </span>
+            <p className="text-sm font-semibold text-[#111827] leading-snug">
+              {CLIENT_ASSETS.offices.registered}
+            </p>
+          </div>
+          <div className="md:col-span-3 space-y-1 border-t md:border-t-0 md:border-l border-[#E5E2DC] pt-4 md:pt-0 md:pl-6">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6B7280] block">
+              Branch Offices
+            </span>
+            <p className="text-sm font-semibold text-[#111827]">
+              {CLIENT_ASSETS.offices.branches.join(' · ')}
+            </p>
           </div>
         </div>
       </section>

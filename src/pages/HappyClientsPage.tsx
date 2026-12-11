@@ -3,10 +3,17 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Camera, ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { GENERATED_ASSETS, HAPPY_CLIENT_STORIES } from '../data/stockImages';
 import { CTASection } from '../components/common/CTASection';
+import { VideoTestimonialsCarousel } from '../components/common/VideoTestimonialsCarousel';
 import { useHappyClientsGallery } from '../services/happyClientsSheet';
+import { useVideoTestimonials } from '../services/videoTestimonialsSheet';
 
 export const HappyClientsPage: React.FC = () => {
   const { items: galleryItems, loading: galleryLoading } = useHappyClientsGallery();
+  const {
+    items: videoTestimonials,
+    loading: videosLoading,
+    refresh: refreshVideos
+  } = useVideoTestimonials();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [brokenUrls, setBrokenUrls] = useState<Record<string, boolean>>({});
 
@@ -40,16 +47,25 @@ export const HappyClientsPage: React.FC = () => {
     <div className="bg-[#FAF9F6] pt-28 sm:pt-36">
       {/* Header */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#D94E28] block">
-          Journeys In Motion
-        </span>
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#D94E28]">
+          <span>Client Testimonials</span>
+          <span aria-hidden="true" className="text-[#9CA3AF]">&middot;</span>
+          <span className="text-[#4B5563]">Journeys In Motion</span>
+        </div>
         <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-[#111827] text-balance">
           HAPPY CLIENTS
         </h1>
         <p className="text-base sm:text-xl text-[#4B5563] max-w-2xl leading-relaxed">
-          Memorable departures, unhurried island stays, and shared reflections from families, couples, and small groups travelling with 365Holidayz.
+          Video stories, memorable departure albums, and firsthand testimonials from families, couples, student expeditions, and groups travelling with 365Holidayz.
         </p>
       </section>
+
+      {/* Live Google Sheet ("videos" tab) YouTube Video Testimonials Carousel */}
+      <VideoTestimonialsCarousel
+        items={videoTestimonials}
+        loading={videosLoading}
+        onRefresh={refreshVideos}
+      />
 
       {/* Live Google Sheet Client Gallery */}
       {(galleryLoading || galleryItems.length > 0) && (

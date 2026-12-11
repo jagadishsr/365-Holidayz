@@ -77,23 +77,27 @@ function collectDestinationGallery(matchingPkgs: Package[]): string[] | undefine
 export function getPublishedDestinations(packages: Package[]): Destination[] {
   const active = filterActivePackages(packages);
   const matchedSlugs = new Set<string>();
+  const matchedKnown: Destination[] = [];
   const synthesized: Destination[] = [];
 
-  const matchedKnown = ALL_DESTINATIONS.filter((dest) => {
-    const hasMatch = active.some((pkg) => pkg.destinationSlug === dest.slug);
-    if (hasMatch) matchedSlugs.add(dest.slug);
-    return hasMatch;
-  }).map((dest) => {
+  for (const dest of ALL_DESTINATIONS) {
+    if (matchedSlugs.has(dest.slug)) continue;
     const matchingPkgs = active.filter((pkg) => pkg.destinationSlug === dest.slug);
+    if (matchingPkgs.length === 0) continue;
+
+    matchedSlugs.add(dest.slug);
     const pkgWithImage = matchingPkgs.find((pkg) => pkg.imageUrl);
     const galleryImages = collectDestinationGallery(matchingPkgs);
     const primaryImageUrl = pkgWithImage?.imageUrl || galleryImages?.[0];
-    return {
+    const sheetRegion = matchingPkgs[0]?.region;
+
+    matchedKnown.push({
       ...dest,
+      ...(sheetRegion ? { region: sheetRegion } : {}),
       ...(primaryImageUrl ? { imageUrl: primaryImageUrl } : {}),
       ...(galleryImages ? { galleryImages } : {})
-    };
-  });
+    });
+  }
 
   active.forEach((pkg) => {
     if (matchedSlugs.has(pkg.destinationSlug)) {

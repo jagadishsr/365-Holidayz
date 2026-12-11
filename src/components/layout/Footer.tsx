@@ -24,7 +24,8 @@ const FEATURED_LINKS = [
 ];
 
 export const Footer: React.FC = () => {
-  const { phone1, phone2, email, secondaryEmail, instagram, facebook } = CLIENT_ASSETS.verifiedContacts;
+  const { phone1, phone2, phone3, email, secondaryEmail, instagram, facebook } =
+    CLIENT_ASSETS.verifiedContacts;
 
   return (
     <footer className="bg-[#111827] text-[#FAF9F6] pt-20 pb-12">
@@ -44,15 +45,25 @@ export const Footer: React.FC = () => {
                 <span className="font-display text-2xl font-extrabold tracking-tight text-white block">
                   365Holidayz
                 </span>
-                <span className="text-[10px] uppercase tracking-[0.24em] text-[#9CA3AF]">
-                  Premium Tours &amp; Travels
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#9CA3AF]">
+                  {CLIENT_ASSETS.parentCompany}
                 </span>
               </div>
             </Link>
 
             <p className="text-sm text-[#D1D5DB] leading-relaxed max-w-md">
-              {CLIENT_ASSETS.brandTagline}. Over three decades of international travel wisdom&mdash;we don&rsquo;t just book tickets, we design memories.
+              {CLIENT_ASSETS.brandTagline}. {CLIENT_ASSETS.brandSubtitle}. Over three decades of international travel wisdom&mdash;we don&rsquo;t just book tickets, we design memories.
             </p>
+
+            <div className="text-xs text-[#9CA3AF] space-y-1">
+              <p>
+                <strong className="text-[#E5E7EB]">Regd. Office:</strong> {CLIENT_ASSETS.offices.registered}
+              </p>
+              <p>
+                <strong className="text-[#E5E7EB]">Branches:</strong>{' '}
+                {CLIENT_ASSETS.offices.branches.join(' · ')}
+              </p>
+            </div>
 
             {/* Social Icons */}
             <div className="flex items-center gap-3 pt-1">
@@ -124,7 +135,7 @@ export const Footer: React.FC = () => {
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9CA3AF]">
               India Booking Desk
             </h3>
-            <div className="space-y-3 text-sm text-[#E5E7EB]">
+            <div className="space-y-2.5 text-sm text-[#E5E7EB]">
               <a
                 href={`tel:${phone1.replace(/\s+/g, '')}`}
                 className="flex items-center gap-2.5 hover:text-white transition-colors tabular-nums"
@@ -138,6 +149,13 @@ export const Footer: React.FC = () => {
               >
                 <Phone className="w-4 h-4 text-[#D94E28] shrink-0" />
                 <span>{phone2}</span>
+              </a>
+              <a
+                href={`tel:${phone3.replace(/\s+/g, '')}`}
+                className="flex items-center gap-2.5 hover:text-white transition-colors tabular-nums"
+              >
+                <Phone className="w-4 h-4 text-[#D94E28] shrink-0" />
+                <span>{phone3}</span>
               </a>
               <a
                 href={`mailto:${email}`}
@@ -155,13 +173,24 @@ export const Footer: React.FC = () => {
               </a>
             </div>
             <p className="text-xs text-[#9CA3AF] pt-2 leading-relaxed">
-              In association with 365Eventz &amp; K7photography for destination weddings, milestone celebrations, photography, and corporate MICE retreats.
+              In association with 365Eventz &amp;{' '}
+              <a
+                href={CLIENT_ASSETS.k7Website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#E5E7EB] underline underline-offset-2 hover:text-white"
+              >
+                K7photography
+              </a>{' '}
+              (25+ years of excellence).
             </p>
           </div>
         </div>
 
         <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9CA3AF]">
-          <p>© {new Date().getFullYear()} 365Holidayz. Your world, expertly curated.</p>
+          <p>
+            © {new Date().getFullYear()} 365Holidayz · {CLIENT_ASSETS.parentCompany}
+          </p>
           <div className="flex items-center gap-6">
             <Link to="/about" className="hover:text-white transition-colors">
               Our Heritage

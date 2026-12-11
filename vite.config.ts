@@ -6,6 +6,12 @@ import {
   HAPPY_CLIENTS_HTMLVIEW_URL,
   parseHappyClientsHtml,
 } from './src/utils/happyClientsParser';
+import {
+  MASTER_SPREADSHEET_ID,
+  WORKBOOK_HTMLVIEW_URL,
+  findVideosTabGidFromHtml,
+  parseVideoTestimonialsCsv,
+} from './src/utils/videoTestimonialsParser';
 
 function happyClientsApiPlugin(): Plugin {
   return {
@@ -43,6 +49,71 @@ function happyClientsApiPlugin(): Plugin {
           res.setHeader('Cache-Control', 'no-store, max-age=0');
           res.statusCode = 502;
           res.end(JSON.stringify({items: [], error: message}));
+        }
+      });
+
+      server.middlewares.use('/api/video-testimonials-sheet', async (_req, res) => {
+        try {
+          const htmlRes = await fetch(`${WORKBOOK_HTMLVIEW_URL}?_cb=${Date.now()}`, {
+            headers: {
+              'User-Agent': '365Holidayz-VideoTestimonials-Sync/1.0',
+              'Cache-Control': 'no-cache',
+            },
+          });
+          if (!htmlRes.ok) {
+            throw new Error(`Google Sheets workbook returned HTTP ${htmlRes.status}`);
+          }
+          const html = await htmlRes.text();
+          const videosTab = findVideosTabGidFromHtml(html);
+
+          if (!videosTab) {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-store, max-age=0');
+            res.statusCode = 200;
+            res.end(
+              JSON.stringify({
+                items: [],
+                sheetFound: false,
+                tabName: null,
+                syncedAt: new Date().toISOString(),
+              })
+            );
+            return;
+          }
+
+          const csvUrl = `https://docs.google.com/spreadsheets/d/${MASTER_SPREADSHEET_ID}/export?format=csv&gid=${encodeURIComponent(
+            videosTab.gid
+          )}&_cb=${Date.now()}`;
+          const csvRes = await fetch(csvUrl, {
+            headers: {
+              'User-Agent': '365Holidayz-VideoTestimonials-Sync/1.0',
+              'Cache-Control': 'no-cache',
+            },
+          });
+          if (!csvRes.ok) {
+            throw new Error(`Google Sheets videos CSV returned HTTP ${csvRes.status}`);
+          }
+          const csvText = await csvRes.text();
+          const items = parseVideoTestimonialsCsv(csvText);
+
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store, max-age=0');
+          res.statusCode = 200;
+          res.end(
+            JSON.stringify({
+              items,
+              sheetFound: true,
+              tabName: videosTab.name,
+              syncedAt: new Date().toISOString(),
+            })
+          );
+        } catch (err) {
+          const message =
+            err instanceof Error ? err.message : 'Failed to fetch Video Testimonials sheet';
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store, max-age=0');
+          res.statusCode = 502;
+          res.end(JSON.stringify({items: [], sheetFound: false, error: message}));
         }
       });
     },

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Mail, Phone, Instagram, Facebook, MessageCircle } from 'lucide-react';
+import { Mail, Phone, Instagram, Facebook, MessageCircle, MapPin } from 'lucide-react';
 import { CLIENT_ASSETS } from '../data/stockImages';
 import { EnquiryForm } from '../components/common/EnquiryForm';
 import { Package } from '../types';
@@ -19,7 +19,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ packages }) => {
   const activePackages = filterActivePackages(packages);
   const selectedPackage = packageId ? activePackages.find((p) => p.id === packageId) : undefined;
 
-  const { phone1, phone2, email, secondaryEmail, instagram, facebook, whatsappCommunity } =
+  const { phone1, phone2, phone3, email, secondaryEmail, instagram, facebook, whatsappCommunity } =
     CLIENT_ASSETS.verifiedContacts;
 
   return (
@@ -28,13 +28,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ packages }) => {
         {/* Clean Editorial Heading */}
         <div className="max-w-3xl space-y-4">
           <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#D94E28] block">
-            India Booking Desk
+            {CLIENT_ASSETS.parentCompany} &middot; India Booking Desk
           </span>
           <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-[#111827]">
             CONTACT US
           </h1>
           <p className="text-base sm:text-xl text-[#4B5563] leading-relaxed">
-            Speak directly with our senior holiday planners for custom itineraries, package availability, and group departures.
+            Speak directly with our senior holiday planners for custom itineraries, package availability, student expeditions, golf getaways, and group departures.
           </p>
         </div>
 
@@ -62,6 +62,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ packages }) => {
                     <Phone className="w-4 h-4 text-[#D94E28] shrink-0" />
                     <span>{phone2}</span>
                   </a>
+                  <a
+                    href={`tel:${phone3.replace(/\s+/g, '')}`}
+                    className="flex items-center gap-3 text-lg font-bold text-[#010048] hover:text-[#D94E28] transition-colors font-mono-tabular"
+                  >
+                    <Phone className="w-4 h-4 text-[#D94E28] shrink-0" />
+                    <span>{phone3}</span>
+                  </a>
                 </div>
               </div>
 
@@ -83,6 +90,21 @@ export const ContactPage: React.FC<ContactPageProps> = ({ packages }) => {
                   <Mail className="w-4 h-4 text-[#D94E28] shrink-0" />
                   <span>{secondaryEmail}</span>
                 </a>
+              </div>
+
+              <div className="border-t border-[#E5E2DC] pt-6 space-y-3">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6B7280] block">
+                  Registered &amp; Branch Offices
+                </span>
+                <div className="flex items-start gap-2.5 text-sm text-[#111827]">
+                  <MapPin className="w-4 h-4 text-[#D94E28] shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="font-semibold leading-snug">{CLIENT_ASSETS.offices.registered}</p>
+                    <p className="text-xs text-[#6B7280]">
+                      Branches: {CLIENT_ASSETS.offices.branches.join(' · ')}
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <div className="border-t border-[#E5E2DC] pt-6 space-y-3">

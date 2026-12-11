@@ -4,17 +4,20 @@ import { X, ArrowRight, Sparkles, Clock } from 'lucide-react';
 import { Package } from '../../types';
 import { getActiveFlashOffers } from '../../services/googleSheetsPackages';
 import { splitPackageTitle } from '../../utils/packageTitle';
+import { CURRENT_RUNNING_OFFER } from './CurrentOfferModal';
 
 interface FlashOffersDrawerProps {
   packages: Package[];
   onEnquirePackage: (pkg: Package) => void;
+  onOpenRunningOffer?: () => void;
 }
 
 const FLASH_INTERVALS_MS = [4000, 7000, 5000, 6000];
 
 export const FlashOffersDrawer: React.FC<FlashOffersDrawerProps> = ({
   packages,
-  onEnquirePackage
+  onEnquirePackage,
+  onOpenRunningOffer
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isFlashing, setIsFlashing] = useState(false);
@@ -94,6 +97,37 @@ export const FlashOffersDrawer: React.FC<FlashOffersDrawerProps> = ({
             </div>
 
             <div className="p-6 sm:p-8 space-y-5 flex-1">
+              {/* Spotlight Running Offer Poster Card */}
+              {onOpenRunningOffer && (
+                <div className="p-5 rounded-2xl bg-[#010048] text-white space-y-3 border border-[#010048]">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#FDBA74]">
+                    <span>Running Spotlight</span>
+                    <span>{CURRENT_RUNNING_OFFER.travelWindow}</span>
+                  </div>
+                  <h3 className="font-display text-lg font-extrabold leading-snug">
+                    {CURRENT_RUNNING_OFFER.hotelTitle}
+                  </h3>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-condensed text-2xl font-extrabold text-white">
+                      {CURRENT_RUNNING_OFFER.priceDisplay}
+                    </span>
+                    <span className="text-xs text-white/80">
+                      {CURRENT_RUNNING_OFFER.durationAndPax}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false);
+                      onOpenRunningOffer();
+                    }}
+                    className="w-full py-2.5 px-4 rounded-full bg-[#D94E28] hover:bg-white hover:text-[#010048] text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                  >
+                    View Offer Poster &amp; Details
+                  </button>
+                </div>
+              )}
+
               {flashOffers.length === 0 ? (
                 <div className="p-8 rounded-2xl bg-white border border-[#E5E2DC] text-center space-y-3">
                   <p className="text-sm font-medium text-[#111827]">

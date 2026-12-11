@@ -1,27 +1,49 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, ChevronDown, ChevronUp, Compass, Sparkles, ShieldCheck, Headphones } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  Sparkles,
+  ShieldCheck,
+  Headphones,
+  GraduationCap,
+  Flag,
+  MapPin
+} from 'lucide-react';
 import { HeroSlider } from '../components/home/HeroSlider';
 import { DestinationCard } from '../components/cards/DestinationCard';
 import { CTASection } from '../components/common/CTASection';
+import { CURRENT_RUNNING_OFFER } from '../components/common/CurrentOfferModal';
 import {
   CLIENT_ASSETS,
   GENERATED_ASSETS,
   HAPPY_CLIENT_STORIES,
-  HOLIDAY_TYPE_STOCK_IMAGES
+  HOLIDAY_TYPE_STOCK_IMAGES,
+  resolveAssetUrl
 } from '../data/stockImages';
 import { ELITE_COLLECTION, SIGNATURE_COLLECTIONS } from '../data/holidayTypes';
+import {
+  GOLF_GETAWAY_DESTINATIONS,
+  HOMEBOUND_HORIZONS,
+  NEXTGEN_EXPEDITION_TRACKS
+} from '../data/brochurePrograms';
 import { Destination, HeroSheetSlideMedia, Package } from '../types';
 import {
   filterActivePackages,
   getPublishedDestinations
 } from '../services/googleSheetsPackages';
+import type { CustomEnquiryPreset } from '../App';
 
 interface HomePageProps {
   packages: Package[];
   heroMedia?: HeroSheetSlideMedia[];
   sheetLoading?: boolean;
   onOpenEnquiry: () => void;
+  onOpenCustomEnquiry?: (preset: CustomEnquiryPreset) => void;
+  onOpenRunningOffer?: () => void;
 }
 
 const WHY_365_PILLARS = [
@@ -30,7 +52,7 @@ const WHY_365_PILLARS = [
     accent: true,
     title: '30+ Years On-Ground Expertise',
     blurb:
-      'Decades of firsthand international routing across Asia, Indian Ocean islands, the Middle East, and emerging destinations.'
+      'Decades of firsthand international routing across Asia, Indian Ocean islands, the Middle East, Europe, and emerging destinations.'
   },
   {
     icon: Sparkles,
@@ -51,34 +73,41 @@ const WHY_365_PILLARS = [
     accent: true,
     title: 'Dedicated Gate-to-Gate India Desk',
     blurb:
-      'Seamless end-to-end trip coordination with responsive real-human concierge support from planning until return home.'
+      'Seamless end-to-end trip coordination with responsive real-human concierge support across Ooty, Chennai, Bangalore, and Tirupati.'
   }
 ];
 
-function getLowestInrLabel(dest: Destination, activePackages: Package[]): string | undefined {
+function getDestinationMeta(dest: Destination, activePackages: Package[]) {
   const matches = activePackages.filter(
     (p) =>
       p.destinationSlug === dest.slug ||
       p.destination.toLowerCase().includes(dest.name.toLowerCase())
   );
-  if (matches.length === 0) return undefined;
+  if (matches.length === 0) return { priceLabel: undefined, count: 0 };
 
   const lowest = matches.reduce((min, pkg) => {
     const val = pkg.inrPrice || pkg.priceValue;
     return val > 0 && val < min ? val : min;
   }, Number.POSITIVE_INFINITY);
 
-  if (!Number.isFinite(lowest) || lowest <= 0) return undefined;
-  return `₹${Math.round(lowest).toLocaleString('en-IN')}`;
+  const priceLabel =
+    Number.isFinite(lowest) && lowest > 0
+      ? `₹${Math.round(lowest).toLocaleString('en-IN')}`
+      : undefined;
+
+  return { priceLabel, count: matches.length };
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
   packages,
   heroMedia,
   sheetLoading,
-  onOpenEnquiry
+  onOpenEnquiry,
+  onOpenCustomEnquiry,
+  onOpenRunningOffer
 }) => {
   const [showAllDestinations, setShowAllDestinations] = useState(false);
+  const [selectedDomesticId, setSelectedDomesticId] = useState<string>(HOMEBOUND_HORIZONS[0].id);
 
   const activePackages = useMemo(() => filterActivePackages(packages), [packages]);
   const publishedDestinations = useMemo(
@@ -105,10 +134,59 @@ export const HomePage: React.FC<HomePageProps> = ({
     [publishedDestinations, featuredDestinations]
   );
 
+  const activeDomesticCircuit =
+    HOMEBOUND_HORIZONS.find((h) => h.id === selectedDomesticId) || HOMEBOUND_HORIZONS[0];
+
+  const triggerProgramEnquiry = (preset: CustomEnquiryPreset) => {
+    if (onOpenCustomEnquiry) {
+      onOpenCustomEnquiry(preset);
+    } else {
+      onOpenEnquiry();
+    }
+  };
+
   return (
     <div className="bg-[#FAF9F6]">
       {/* A. Cinematic Hero Video Slider (Title, Subtitle & CTA Button Only) */}
       <HeroSlider heroMedia={heroMedia} loading={sheetLoading} />
+
+      {/* A2. Current Running Offer Spotlight Strip (Re-opens Running Offer Poster Modal Anytime) */}
+      {onOpenRunningOffer && (
+        <section className="bg-[#010048] text-white border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
+              <img
+                src={resolveAssetUrl(CURRENT_RUNNING_OFFER.posterImage)}
+                alt={CURRENT_RUNNING_OFFER.hotelTitle}
+                className="w-12 h-14 rounded-lg object-cover border border-white/20 shrink-0 hidden sm:block"
+              />
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#FDBA74]">
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  <span>Current Running Offer</span>
+                  <span aria-hidden="true">&middot;</span>
+                  <span>{CURRENT_RUNNING_OFFER.travelWindow}</span>
+                </div>
+                <p className="font-display text-base sm:text-lg font-bold text-white truncate">
+                  {CURRENT_RUNNING_OFFER.hotelTitle} &mdash; {CURRENT_RUNNING_OFFER.priceDisplay}{' '}
+                  <span className="text-xs sm:text-sm font-normal text-white/80">
+                    ({CURRENT_RUNNING_OFFER.durationAndPax} · {CURRENT_RUNNING_OFFER.sharingBasis})
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenRunningOffer}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#D94E28] hover:bg-white hover:text-[#010048] text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <span>View Offer Poster</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* B. Intro Section with Southeast Asia Visual */}
       <section className="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -121,7 +199,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               YOUR WORLD, EXPERTLY CURATED.
             </h2>
             <p className="text-base sm:text-lg text-[#4B5563] leading-relaxed">
-              Backed by over 30 years of international travel wisdom, we don&rsquo;t just book tickets&mdash;we design memories. Whether it&rsquo;s a private villa stay in the Maldives or a curated business retreat in Bali, every itinerary is crafted for seamless, soul-stirring travel.
+              Operated by <strong className="text-[#111827]">{CLIENT_ASSETS.parentCompany}</strong> and backed by over 30 years of international travel wisdom, we don&rsquo;t just book tickets&mdash;we design memories. Whether it&rsquo;s a private villa stay in the Maldives, a curated golf getaway, or a corporate retreat in Bali, every itinerary is crafted for seamless, soul-stirring travel.
+            </p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6B7280]">
+              {CLIENT_ASSETS.brandSubtitle}
             </p>
             <div className="pt-2">
               <Link
@@ -165,7 +246,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               to="/destinations"
               className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#010048] hover:text-[#D94E28] transition-colors shrink-0"
             >
-              <span>Browse All Packages</span>
+              <span>Browse All Destinations</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -327,7 +408,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* D. Featured Destinations (4x2 Grid with Condensed Bottom-Right Starting Price) */}
+      {/* E. Featured Destinations (Live from Google Sheet) */}
       <section className="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
@@ -349,13 +430,17 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredDestinations.map((dest) => (
-            <DestinationCard
-              key={dest.id}
-              destination={dest}
-              startingPrice={getLowestInrLabel(dest, activePackages)}
-            />
-          ))}
+          {featuredDestinations.map((dest) => {
+            const { priceLabel, count } = getDestinationMeta(dest, activePackages);
+            return (
+              <DestinationCard
+                key={dest.id}
+                destination={dest}
+                startingPrice={priceLabel}
+                packageCount={count}
+              />
+            );
+          })}
         </div>
 
         {showAllDestinations && additionalDestinations.length > 0 && (
@@ -366,13 +451,17 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {additionalDestinations.map((dest) => (
-                <DestinationCard
-                  key={dest.id}
-                  destination={dest}
-                  startingPrice={getLowestInrLabel(dest, activePackages)}
-                />
-              ))}
+              {additionalDestinations.map((dest) => {
+                const { priceLabel, count } = getDestinationMeta(dest, activePackages);
+                return (
+                  <DestinationCard
+                    key={dest.id}
+                    destination={dest}
+                    startingPrice={priceLabel}
+                    packageCount={count}
+                  />
+                );
+              })}
             </div>
           </div>
         )}
@@ -393,19 +482,229 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* E. Happy Clients Experiences (Generic Tour Photography & Guest Shares) */}
+      {/* F. Specialty Journeys from Official Brochure: NextGen Expeditions, Golf Getaways & Homebound Horizons */}
+      <section className="py-20 sm:py-28 bg-[#F3F1EC] border-t border-[#E5E2DC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+          {/* Top 2-Column Editorial Spotlight: NextGen Expeditions + Tee Off in Paradise */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+            {/* NextGen Expeditions (Student Tours) */}
+            <article className="bg-white border border-[#E5E2DC] rounded-3xl p-8 sm:p-10 flex flex-col justify-between space-y-7">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#D94E28]">
+                    NextGen Expeditions &middot; Student Travel
+                  </span>
+                  <div className="w-11 h-11 rounded-xl bg-[#FAF9F6] border border-[#E5E2DC] text-[#010048] flex items-center justify-center shrink-0">
+                    <GraduationCap className="w-5 h-5" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-[#111827] tracking-tight text-balance">
+                    Bold Journeys. Next-Gen Horizons.
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed">
+                    The ultimate student journey starts here&mdash;supervised, safety-first educational itineraries crafted for schools, colleges, and university delegations.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                  {NEXTGEN_EXPEDITION_TRACKS.map((track) => (
+                    <div
+                      key={track.title}
+                      className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#E5E2DC] space-y-1"
+                    >
+                      <h3 className="font-display text-sm font-bold text-[#010048]">
+                        {track.title}
+                      </h3>
+                      <p className="text-xs text-[#4B5563] leading-relaxed">{track.summary}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-[#E5E2DC]">
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerProgramEnquiry({
+                      id: 'program-nextgen-expeditions',
+                      title: 'NextGen Expeditions — Student Educational Tour',
+                      price: 'Custom Group Quote',
+                      destination: 'India & International',
+                      holidayType: 'Family & Group'
+                    })
+                  }
+                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#010048] hover:bg-[#D94E28] text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                >
+                  <span>Plan a Student Expedition</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </article>
+
+            {/* "Tee" Off in Paradise — Curated Golf Getaways */}
+            <article className="bg-[#010048] text-white rounded-3xl p-8 sm:p-10 flex flex-col justify-between space-y-7">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#FDBA74]">
+                    Curated Golf Getaways
+                  </span>
+                  <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/15 text-[#FDBA74] flex items-center justify-center shrink-0">
+                    <Flag className="w-5 h-5" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
+                    &ldquo;Tee&rdquo; Off in Paradise
+                  </h2>
+                  <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+                    Championship fairways, guaranteed tee times, golf-bag transfers, and resort hospitality across nine premier international golfing destinations.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5 pt-2">
+                  {GOLF_GETAWAY_DESTINATIONS.map((country) => (
+                    <div
+                      key={country}
+                      className="px-3.5 py-2.5 rounded-xl bg-white/8 border border-white/12 text-xs sm:text-sm font-semibold text-white text-center"
+                    >
+                      {country}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-white/15">
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerProgramEnquiry({
+                      id: 'program-golf-getaways',
+                      title: '"Tee" Off in Paradise — Curated Golf Getaway',
+                      price: 'Bespoke Golf Package',
+                      destination: 'Malaysia / Vietnam / Japan',
+                      holidayType: 'Luxury Escapes'
+                    })
+                  }
+                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white text-[#010048] hover:bg-[#D94E28] hover:text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                >
+                  <span>Enquire Golf Getaways</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </article>
+          </div>
+
+          {/* Homebound Horizons — Domestic India Showcase */}
+          <div className="bg-white border border-[#E5E2DC] rounded-3xl overflow-hidden p-6 sm:p-10 space-y-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E5E2DC] pb-6">
+              <div className="space-y-2 max-w-2xl">
+                <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#D94E28] block">
+                  Homebound Horizons &middot; Domestic India
+                </span>
+                <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-[#111827] tracking-tight">
+                  Close to Home, Beyond Ordinary
+                </h2>
+                <p className="text-sm sm:text-base text-[#4B5563]">
+                  Handcrafted Indian circuits blending heritage sanctuaries, misty hills, backwaters, and coastlines with the same concierge rigor as our overseas journeys.
+                </p>
+              </div>
+
+              {/* Interactive State Selector Tabs */}
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
+                {HOMEBOUND_HORIZONS.map((circuit) => (
+                  <button
+                    key={circuit.id}
+                    type="button"
+                    onClick={() => setSelectedDomesticId(circuit.id)}
+                    className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer border ${
+                      circuit.id === activeDomesticCircuit.id
+                        ? 'bg-[#010048] text-white border-[#010048]'
+                        : 'bg-[#FAF9F6] text-[#4B5563] border-[#E5E2DC] hover:border-[#010048]/40 hover:text-[#111827]'
+                    }`}
+                  >
+                    {circuit.state}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-6 aspect-[16/10] rounded-2xl overflow-hidden bg-[#E8E4DC]">
+                <img
+                  key={activeDomesticCircuit.id}
+                  src={activeDomesticCircuit.imageUrl}
+                  alt={`${activeDomesticCircuit.state} — ${activeDomesticCircuit.subtitle}`}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              <div className="lg:col-span-6 space-y-5">
+                <div className="space-y-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#D94E28]">
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>Featured Indian Circuit</span>
+                  </span>
+                  <h3 className="font-display text-3xl sm:text-4xl font-extrabold text-[#010048]">
+                    {activeDomesticCircuit.state}
+                  </h3>
+                  <p className="text-sm sm:text-base text-[#4B5563]">
+                    {activeDomesticCircuit.subtitle}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  {activeDomesticCircuit.sights.map((sight) => (
+                    <div
+                      key={sight}
+                      className="flex items-center gap-2.5 p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E2DC] text-sm font-semibold text-[#111827]"
+                    >
+                      <Check className="w-4 h-4 text-[#D94E28] shrink-0" />
+                      <span>{sight}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerProgramEnquiry({
+                        id: activeDomesticCircuit.id,
+                        title: `Homebound Horizons — ${activeDomesticCircuit.state} (${activeDomesticCircuit.sights.join(', ')})`,
+                        price: 'Custom Domestic Quote',
+                        destination: `${activeDomesticCircuit.state}, India`,
+                        holidayType: 'Family & Group'
+                      })
+                    }
+                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#D94E28] hover:bg-[#010048] text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                  >
+                    <span>Plan {activeDomesticCircuit.state} Journey</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* G. Happy Clients Experiences (Generic Tour Photography & Guest Shares) */}
       <section className="py-20 sm:py-28 bg-white border-t border-[#E5E2DC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
               <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#D94E28] block">
-                Traveller Stories
+                Traveller Stories &amp; Video Testimonials
               </span>
               <h2 className="font-display text-3xl sm:text-5xl font-extrabold text-[#111827] tracking-tight">
                 HAPPY CLIENTS
               </h2>
               <p className="text-sm sm:text-base text-[#4B5563]">
-                Real moments and experiences shared by families, couples, and groups travelling across our international circuits.
+                Real moments, video testimonials, and experiences shared by families, couples, and groups travelling across our circuits.
               </p>
             </div>
 
@@ -413,7 +712,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               to="/happy-clients"
               className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#010048] hover:bg-[#D94E28] text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors shrink-0"
             >
-              <span>Explore Client Stories</span>
+              <span>Watch Testimonials &amp; Stories</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -450,7 +749,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* F. Final CTA Band */}
+      {/* H. Final CTA Band */}
       <CTASection onOpenEnquiry={onOpenEnquiry} />
     </div>
   );

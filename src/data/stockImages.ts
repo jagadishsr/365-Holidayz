@@ -67,10 +67,19 @@ export function resolveAssetUrl(path: string): string {
 export const CLIENT_ASSETS = {
   logo: clientLogoImg || './assets/aistudio/365-Logo-circle.png',
   founderPhoto: './assets/aistudio/aameenataj_46a39b42.jpg',
-  brandTagline: 'Bespoke curated luxury travel specialist',
+  parentCompany: 'A&N Global Hospitality Pvt. Ltd.',
+  brandTagline: 'Your Travel Our Priority',
+  brandSubtitle: 'Curated Tours · Premium Service · 365 Days a Year',
+  eventzTagline: 'Crafting Moments, Creating Fond Memories',
+  k7Website: 'https://k7photography.com',
+  offices: {
+    registered: '54, Havelock Road, Ooty 643001, Tamil Nadu, India',
+    branches: ['Chennai', 'Bangalore', 'Tirupati']
+  },
   verifiedContacts: {
     phone1: '+91 89399 58899',
     phone2: '+91 94441 79215',
+    phone3: '+91 86087 66555',
     email: '24x7support@365holidayz.com',
     secondaryEmail: 'info@anglobalhospitality.com',
     whatsappCommunity:

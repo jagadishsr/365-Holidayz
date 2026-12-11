@@ -14,8 +14,22 @@ import { HappyClientsPage } from './pages/HappyClientsPage';
 import { ContactPage } from './pages/ContactPage';
 import { EnquiryForm } from './components/common/EnquiryForm';
 import { FlashOffersDrawer } from './components/common/FlashOffersDrawer';
+import {
+  CurrentOfferModal,
+  RunningOfferSpotlight
+} from './components/common/CurrentOfferModal';
 import { usePackagesData } from './services/googleSheetsPackages';
 import { Package } from './types';
+
+export interface CustomEnquiryPreset {
+  id: string;
+  title: string;
+  price: string;
+  destination?: string;
+  holidayType?: string;
+}
+
+const RUNNING_OFFER_DISMISSED_KEY = '365holidayz_running_offer_seen_v1';
 
 function ScrollToTop() {
   const { pathname, search } = useLocation();
@@ -46,7 +60,9 @@ function getSubdirectoryBasename(): string {
 
 export function App() {
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
-  const [enquiryPackageContext, setEnquiryPackageContext] = useState<Package | undefined>(undefined);
+  const [enquiryPreset, setEnquiryPreset] = useState<CustomEnquiryPreset | undefined>(undefined);
+  const [offerModalOpen, setOfferModalOpen] = useState(false);
+
   const {
     packages,
     heroMedia,
@@ -57,14 +73,68 @@ export function App() {
 
   const basename = getSubdirectoryBasename();
 
+  // Auto-open the running offer spotlight modal once per session after a short initial settle
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      if (sessionStorage.getItem(RUNNING_OFFER_DISMISSED_KEY) === '1') {
+        return;
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+
+    const timer = window.setTimeout(() => {
+      setOfferModalOpen(true);
+    }, 1800);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const handleCloseOfferModal = () => {
+    setOfferModalOpen(false);
+    try {
+      sessionStorage.setItem(RUNNING_OFFER_DISMISSED_KEY, '1');
+    } catch {
+      // Ignore storage restrictions
+    }
+  };
+
   const handleOpenEnquiry = (pkg?: Package) => {
-    setEnquiryPackageContext(pkg);
+    if (pkg) {
+      setEnquiryPreset({
+        id: pkg.id,
+        title: pkg.title,
+        price: pkg.inrPriceDisplay || pkg.priceDisplay,
+        destination: pkg.destination,
+        holidayType: pkg.holidayType
+      });
+    } else {
+      setEnquiryPreset(undefined);
+    }
+    setEnquiryModalOpen(true);
+  };
+
+  const handleOpenCustomEnquiry = (preset: CustomEnquiryPreset) => {
+    setEnquiryPreset(preset);
+    setEnquiryModalOpen(true);
+  };
+
+  const handleEnquireRunningOffer = (offer: RunningOfferSpotlight) => {
+    handleCloseOfferModal();
+    setEnquiryPreset({
+      id: offer.id,
+      title: `${offer.hotelTitle} (${offer.durationAndPax} · ${offer.travelWindow})`,
+      price: `${offer.priceDisplay} ${offer.sharingBasis}`,
+      destination: offer.country,
+      holidayType: 'Luxury Escapes'
+    });
     setEnquiryModalOpen(true);
   };
 
   const handleCloseEnquiry = () => {
     setEnquiryModalOpen(false);
-    setEnquiryPackageContext(undefined);
+    setEnquiryPreset(undefined);
   };
 
   return (
@@ -83,6 +153,8 @@ export function App() {
                   heroMedia={heroMedia}
                   sheetLoading={packagesLoading}
                   onOpenEnquiry={() => handleOpenEnquiry()}
+                  onOpenCustomEnquiry={handleOpenCustomEnquiry}
+                  onOpenRunningOffer={() => setOfferModalOpen(true)}
                 />
               }
             />
@@ -135,11 +207,19 @@ export function App() {
         <FlashOffersDrawer
           packages={packages}
           onEnquirePackage={(pkg) => handleOpenEnquiry(pkg)}
+          onOpenRunningOffer={() => setOfferModalOpen(true)}
+        />
+
+        {/* Running Spotlight Offer Popup Modal */}
+        <CurrentOfferModal
+          isOpen={offerModalOpen}
+          onClose={handleCloseOfferModal}
+          onEnquireOffer={handleEnquireRunningOffer}
         />
 
         {/* Global Bespoke Enquiry Modal */}
         {enquiryModalOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
             <div className="relative w-full max-w-2xl bg-[#FAF9F6] rounded-2xl shadow-2xl my-auto max-h-[90vh] overflow-y-auto border border-[#E5E2DC]">
               <button
                 type="button"
@@ -151,16 +231,14 @@ export function App() {
               </button>
               <EnquiryForm
                 onSuccess={handleCloseEnquiry}
-                initialDestination={enquiryPackageContext?.destination}
-                initialHolidayType={enquiryPackageContext?.holidayType}
+                initialDestination={enquiryPreset?.destination}
+                initialHolidayType={enquiryPreset?.holidayType}
                 packageContext={
-                  enquiryPackageContext
+                  enquiryPreset
                     ? {
-                        id: enquiryPackageContext.id,
-                        title: enquiryPackageContext.title,
-                        price:
-                          enquiryPackageContext.inrPriceDisplay ||
-                          enquiryPackageContext.priceDisplay
+                        id: enquiryPreset.id,
+                        title: enquiryPreset.title,
+                        price: enquiryPreset.price
                       }
                     : undefined
                 }
